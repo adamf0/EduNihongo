@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState, useRef } from "react";
+import { useMemo, useEffect, useState, useRef, forwardRef, useImperativeHandle, useCallback } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -11,6 +11,8 @@ import {
   EdgeLabelRenderer,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { toPng, toSvg } from "html-to-image";
+import * as XLSX from "xlsx";
 import KanjiNode from "./KanjiNode";
 import { api } from "../../../Common/Utility/api";
 import { getSharedAudioContext } from "../../../Common/Utility/audioContext";
@@ -164,18 +166,22 @@ const CustomCrossLinkEdge = ({
   }
 
   const labelText = typeof label === "string" ? label.replace(/_/g, " ") : label;
-  const isVisible = style.opacity === undefined || (typeof style.opacity === "number" && style.opacity > 0);
+  const isVisible = Boolean((data as any)?.isAllExpanded) || (style.opacity === undefined || (typeof style.opacity === "number" && style.opacity > 0));
   const isSelected = Boolean((data as any)?.isSelected);
+  const isExporting = Boolean((data as any)?.isExporting);
 
   return (
     <>
       <path
         id={id}
+        fill="none"
         style={{
           ...style,
+          fill: "none",
           stroke: isSelected ? "#f59e0b" : (style.stroke || "#3b82f6"),
           strokeWidth: isSelected ? 4.5 : (style.strokeWidth || 2.2),
-          transition: "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
+          opacity: isVisible ? 1 : 0,
+          transition: isExporting ? "none" : "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
         }}
         className="react-flow__edge-path"
         d={edgePath}
@@ -188,8 +194,8 @@ const CustomCrossLinkEdge = ({
               position: "absolute",
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: isVisible ? "all" : "none",
-              transition: "opacity 0.5s ease-out, transform 0.5s ease-out",
-              opacity: style.opacity ?? 1,
+              transition: isExporting ? "none" : "opacity 0.5s ease-out, transform 0.5s ease-out",
+              opacity: isVisible ? (style.opacity ?? 1) : 0,
               zIndex: isSelected ? 50 : 25,
             }}
             className="nodrag nopan"
@@ -198,10 +204,14 @@ const CustomCrossLinkEdge = ({
               (data as any)?.onSelectRelation?.(id);
             }}
           >
-            <div className={`text-md px-3.5 py-1 rounded-full font-black shadow-lg border-2 cursor-pointer transition-all duration-300 ${
+            <div className={`rounded-full font-black shadow-lg border-2 cursor-pointer transition-all duration-300 whitespace-nowrap select-none inline-flex items-center justify-center leading-normal ${
+              isExporting
+                ? "px-6 py-2.5 text-xl font-black tracking-wide border-slate-900 shadow-xl"
+                : "px-3.5 py-1.5 text-xs sm:text-sm border-slate-700"
+            } ${
               isSelected
-                ? "bg-amber-400 text-slate-950 border-amber-300 ring-4 ring-amber-400/50 scale-115 z-50"
-                : "bg-white text-slate-900 border-slate-700 hover:bg-slate-900 hover:text-white hover:scale-110"
+                ? "bg-amber-400 text-slate-950 border-amber-300 ring-4 ring-amber-400/50 scale-115 z-50 text-sm font-black"
+                : "bg-white text-slate-900 hover:bg-slate-900 hover:text-white hover:scale-110"
             }`}>
               {labelText}
             </div>
@@ -288,32 +298,36 @@ const CustomHierarchyEdge = ({
   }
 
   const labelText = typeof label === "string" ? label.replace(/_/g, " ") : label;
-  const isVisible = style.opacity === undefined || (typeof style.opacity === "number" && style.opacity > 0);
+  const isVisible = Boolean((data as any)?.isAllExpanded) || Boolean((data as any)?.isVisible !== false && (style.opacity === undefined || (typeof style.opacity === "number" && style.opacity > 0)));
   const isSelected = Boolean((data as any)?.isSelected);
+  const isExporting = Boolean((data as any)?.isExporting);
 
   return (
     <>
       <path
         id={id}
+        fill="none"
         style={{
           ...style,
+          fill: "none",
           stroke: isSelected ? "#f59e0b" : (style.stroke || "#64748b"),
           strokeWidth: isSelected ? 4 : (style.strokeWidth || 2),
-          transition: "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
+          opacity: isVisible ? 1 : 0,
+          transition: isExporting ? "none" : "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
         }}
         className="react-flow__edge-path"
         d={edgePath}
         markerEnd={markerEnd}
       />
-      {labelText && (
+      {labelText && !(isExporting && isPenyusun) && (
         <EdgeLabelRenderer>
           <div
             style={{
               position: "absolute",
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: isVisible ? "all" : "none",
-              transition: "opacity 0.5s ease-out, transform 0.5s ease-out",
-              opacity: isVisible ? (style.opacity ?? 1) : 0,
+              transition: isExporting ? "none" : "opacity 0.5s ease-out, transform 0.5s ease-out",
+              opacity: style.opacity ?? (isVisible ? 1 : 0),
               zIndex: isSelected ? 50 : 25,
             }}
             className="nodrag nopan"
@@ -322,10 +336,14 @@ const CustomHierarchyEdge = ({
               (data as any)?.onSelectRelation?.(id);
             }}
           >
-            <div className={`text-md px-2.5 py-0.5 rounded-full font-black shadow-xs whitespace-nowrap backdrop-blur-xs cursor-pointer transition-all duration-300 ${
+            <div className={`rounded-full font-black shadow-xs whitespace-nowrap backdrop-blur-xs cursor-pointer transition-all duration-300 inline-flex items-center justify-center leading-normal select-none ${
+              isExporting
+                ? "px-5 py-2 text-base font-black border-2 border-slate-400 shadow-md"
+                : "px-3 py-1 text-xs sm:text-sm border border-slate-300"
+            } ${
               isSelected
                 ? "bg-amber-400 text-slate-950 border-2 border-amber-300 ring-4 ring-amber-400/50 scale-110 z-50 text-sm font-black"
-                : "bg-white/95 text-slate-700 border border-slate-300 hover:bg-slate-900 hover:text-white hover:scale-105"
+                : "bg-white/95 text-slate-700 hover:bg-slate-900 hover:text-white hover:scale-105"
             }`}>
               {labelText}
             </div>
@@ -365,28 +383,51 @@ function getOptimalHandles(
   }
 }
 
-function KanjiAtlasFlowInner({
-  initialRawEdges = [],
-  initialRawNodes = [],
-  activeJukugoWord = null,
-  activeNodeId = null,
-  onSelectJukugo,
-}: {
+export interface KanjiAtlasFlowHandle {
+  downloadPng: (theme?: "dark" | "light") => Promise<void>;
+  downloadSvg: () => Promise<void>;
+  downloadJson: () => void;
+  downloadXlsx: () => void;
+  toggleExpandAll: () => void;
+  isAllExpanded: boolean;
+  isExporting: boolean;
+}
+
+export interface KanjiAtlasFlowProps {
   initialRawEdges?: any[];
   initialRawNodes?: any[];
   activeJukugoWord?: string | null;
   activeNodeId?: string | null;
   onSelectJukugo?: (word: string | null, nodeId?: string | null) => void;
-}) {
+  kanjiChar?: string;
+  kanjiMeaning?: string;
+  defaultAllExpanded?: boolean;
+}
+
+const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps>(({
+  initialRawEdges = [],
+  initialRawNodes = [],
+  activeJukugoWord = null,
+  activeNodeId = null,
+  onSelectJukugo,
+  kanjiChar,
+  kanjiMeaning,
+  defaultAllExpanded = false,
+}, ref) => {
   const { setCenter, fitBounds, fitView } = useReactFlow();
+  const containerRef = useRef<HTMLDivElement>(null);
   const nodeTypes = useMemo(() => ({ kanjiNode: KanjiNode }), []);
   const edgeTypes = useMemo(() => ({ crossLinkEdge: CustomCrossLinkEdge, hierarchyEdge: CustomHierarchyEdge }), []);
 
   // Progressive Interactive State
-  const [areCategoriesVisible, setAreCategoriesVisible] = useState(false);
+  const [areCategoriesVisible, setAreCategoriesVisible] = useState(Boolean(defaultAllExpanded));
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(new Set());
   const [openCategoryHistory, setOpenCategoryHistory] = useState<string[]>([]);
   const [selectedRelationEdgeId, setSelectedRelationEdgeId] = useState<string | null>(null);
+
+  // Full Node & Export States
+  const [isAllExpanded, setIsAllExpanded] = useState(Boolean(defaultAllExpanded));
+  const [isExporting, setIsExporting] = useState(false);
 
   const [kanjis, setKanjis] = useState<any[]>([]);
   const [jukugos, setJukugos] = useState<any[]>([]);
@@ -421,7 +462,188 @@ function KanjiAtlasFlowInner({
     return map;
   }, [jukugos]);
 
-  const { positionedNodes, nodePosMap, deduplicatedEdges, catColorMap } = useMemo(() => {
+  // Robust 2D Anti-Collision Layout Calculation for Cross-Links and Hierarchy Edges
+  const computeEdgeLayoutMap = useCallback((
+    deduplicatedEdges: any[],
+    nodePosMap: Map<string, { x: number; y: number }>,
+    isExport: boolean
+  ) => {
+    const edgeLayoutMap = new Map<string, {
+      curveOffset?: number;
+      customLabelPos?: { x: number; y: number };
+      tPos?: number;
+      edgeIndex?: number;
+      labelW?: number;
+      labelH?: number;
+    }>();
+
+    // Hierarchy leaf edges (penyusun)
+    const penyusunEdges = deduplicatedEdges.filter((e: any) => !e.isCrossLink && (e.label || "").trim().toLowerCase() === "penyusun");
+    penyusunEdges.forEach((edge, pIdx) => {
+      edgeLayoutMap.set(edge.id, {
+        edgeIndex: pIdx,
+      });
+    });
+
+    // Cross links
+    const vertCrossLinks: any[] = [];
+    const otherCrossLinks: any[] = [];
+
+    deduplicatedEdges.forEach((edge: any) => {
+      if (!edge.isCrossLink) return;
+      const sPos = nodePosMap.get(edge.source);
+      const tPos = nodePosMap.get(edge.target);
+      if (!sPos || !tPos) return;
+
+      const dx = Math.abs(tPos.x - sPos.x);
+      const dy = Math.abs(tPos.y - sPos.y);
+
+      if (dx < 160 && dy > 100) {
+        vertCrossLinks.push(edge);
+      } else {
+        otherCrossLinks.push(edge);
+      }
+    });
+
+    const colGroups = new Map<string, any[]>();
+    vertCrossLinks.forEach((e) => {
+      const sPos = nodePosMap.get(e.source)!;
+      const colKey = sPos.x < 0 ? "left" : "right";
+      const list = colGroups.get(colKey) || [];
+      list.push(e);
+      colGroups.set(colKey, list);
+    });
+
+    colGroups.forEach((groupEdges, colKey) => {
+      const isLeft = colKey === "left";
+      const dir = isLeft ? -1 : 1;
+
+      // Sort by span (smaller jumps first, then by vertical midY)
+      groupEdges.sort((a, b) => {
+        const sA = nodePosMap.get(a.source)!;
+        const tA = nodePosMap.get(a.target)!;
+        const sB = nodePosMap.get(b.source)!;
+        const tB = nodePosMap.get(b.target)!;
+        const spanA = Math.abs(tA.y - sA.y);
+        const spanB = Math.abs(tB.y - sB.y);
+        if (spanA !== spanB) return spanA - spanB;
+        const midYA = (sA.y + tA.y) / 2;
+        const midYB = (sB.y + tB.y) / 2;
+        return midYA - midYB;
+      });
+
+      const placedArcs: Array<{
+        id: string;
+        yMin: number;
+        yMax: number;
+        offset: number;
+        midY: number;
+        labelW: number;
+        labelH: number;
+      }> = [];
+
+      groupEdges.forEach((edge) => {
+        const sPos = nodePosMap.get(edge.source)!;
+        const tPos = nodePosMap.get(edge.target)!;
+        const yMin = Math.min(sPos.y, tPos.y);
+        const yMax = Math.max(sPos.y, tPos.y);
+        const span = yMax - yMin;
+        const jump = Math.max(1, Math.round(span / 160));
+        const midY = (sPos.y + tPos.y) / 2;
+
+        const labelText = typeof edge.label === "string" ? edge.label.replace(/_/g, " ") : "";
+        const charW = isExport ? 13 : 8.5;
+        const padW = isExport ? 60 : 32;
+        const labelW = Math.max(120, labelText.length * charW + padW);
+        const labelH = isExport ? 46 : 34;
+        const halfW = labelW / 2;
+
+        // Base offset guaranteed to clear card horizontally:
+        // At apex (t = 0.5), distance from handle is 0.75 * baseOffset.
+        // We require: 0.75 * baseOffset >= halfW + minCardMargin (60px in export, 40px in normal)
+        const minCardMargin = isExport ? 60 : 40;
+        const minClearanceOffset = Math.ceil((halfW + minCardMargin) / 0.75);
+        let baseOffset = Math.max(minClearanceOffset, 240) + (jump - 1) * 75;
+
+        // Step A: Concentric line clearance so curve lines don't collide
+        while (placedArcs.some((arc) => {
+          const yOverlap = Math.max(0, Math.min(yMax, arc.yMax) - Math.max(yMin, arc.yMin));
+          return yOverlap > 20 && Math.abs(baseOffset - arc.offset) < 85;
+        })) {
+          baseOffset += 85;
+        }
+
+        // Step B: Guaranteed 2D Badge Clearance (at apex t = 0.5)
+        // If another placed arc has overlapping Y, we must ensure horizontal separation in X
+        const minGapY = isExport ? 30 : 20;
+        const minGapX = isExport ? 45 : 25;
+        let hasCollision = true;
+        let guard = 0;
+        while (hasCollision && guard < 25) {
+          guard++;
+          hasCollision = false;
+
+          for (const arc of placedArcs) {
+            const overlapY = (labelH + arc.labelH) / 2 + minGapY - Math.abs(midY - arc.midY);
+            if (overlapY > 0) {
+              const diffOffset = Math.abs(baseOffset - arc.offset);
+              const reqOffsetDiff = Math.ceil(((labelW + arc.labelW) / 2 + minGapX) / 0.75);
+              if (diffOffset < reqOffsetDiff) {
+                baseOffset = arc.offset + reqOffsetDiff;
+                hasCollision = true;
+                break;
+              }
+            }
+          }
+        }
+
+        placedArcs.push({
+          id: edge.id,
+          yMin,
+          yMax,
+          offset: baseOffset,
+          midY,
+          labelW,
+          labelH,
+        });
+
+        const curveOffset = dir * baseOffset;
+
+        edgeLayoutMap.set(edge.id, {
+          curveOffset,
+          tPos: 0.5,
+          labelW,
+          labelH,
+        });
+      });
+    });
+
+    // Other Cross-Links (e.g. passing close to root node)
+    otherCrossLinks.forEach((edge) => {
+      const sPos = nodePosMap.get(edge.source)!;
+      const tPos = nodePosMap.get(edge.target)!;
+      const midX = (sPos.x + tPos.x) / 2;
+      const midY = (sPos.y + tPos.y) / 2;
+      const distFromCenter = Math.sqrt(midX * midX + midY * midY);
+
+      if (distFromCenter < 380) {
+        const dirX = distFromCenter > 1 ? midX / distFromCenter : 0;
+        const dirY = distFromCenter > 1 ? midY / distFromCenter : -1;
+        const ctrlX = midX + dirX * 320;
+        const ctrlY = midY + dirY * 320;
+        const lx = (sPos.x + 2 * ctrlX + tPos.x) / 4;
+        const ly = (sPos.y + 2 * ctrlY + tPos.y) / 4;
+
+        edgeLayoutMap.set(edge.id, {
+          customLabelPos: { x: lx, y: ly },
+        });
+      }
+    });
+
+    return edgeLayoutMap;
+  }, []);
+
+  const generateAtlasLayout = useCallback((_isExport: boolean = false) => {
     // 1. Identify root, category, and sub-word nodes
     const rootNode = initialRawNodes.find((n: any) => n.type === "root" || n.isRoot);
     const categoryNodes = initialRawNodes.filter((n: any) => n.type === "bottom" || n.type === "category");
@@ -470,6 +692,10 @@ function KanjiAtlasFlowInner({
     // 2. Dynamic 2-Column Grid Layout for Category Clusters
     const rootChar = (rootNode?.kanji || rootNode?.character || rootNode?.word || rootNode?.label || "").trim();
 
+    // Mode-specific adjustments (Pangkas jarak garis 2 & 3 sebesar 50%, dan garis 1 & 4 sebesar 30% HANYA saat export)
+    const catXBase = _isExport ? Math.round(1600 * 0.50) : 1600; // Garis 2 & 3 pangkas 50% di mode download
+    const leafDistance = _isExport ? Math.round(1560 * 0.70) : 1560; // Garis 1 & 4 pangkas 30% di mode download
+
     const catHeights = categoryNodes.map((cat) => {
       const jks = initialRawNodes.filter(
         (n: any) => (n.type === "sub-bottom" || n.type === "sub") && (n.parentPill === cat.id || n.categoryId === cat.id)
@@ -496,14 +722,14 @@ function KanjiAtlasFlowInner({
     leftCatIndices.forEach((catIdx) => {
       const h = catHeights[catIdx];
       const centerY = currentLeftY + h / 2;
-      categoryComputedPositions[catIdx] = { x: -1600, y: centerY, dir: -1 };
+      categoryComputedPositions[catIdx] = { x: -catXBase, y: centerY, dir: -1 };
       currentLeftY += h + 350;
     });
 
     rightCatIndices.forEach((catIdx) => {
       const h = catHeights[catIdx];
       const centerY = currentRightY + h / 2;
-      categoryComputedPositions[catIdx] = { x: 1600, y: centerY, dir: 1 };
+      categoryComputedPositions[catIdx] = { x: catXBase, y: centerY, dir: 1 };
       currentRightY += h + 350;
     });
 
@@ -511,7 +737,7 @@ function KanjiAtlasFlowInner({
       const catColor = getCategoryColor(catIdx, cat.kanji || cat.name || cat.id);
       catColorMap.set(cat.id, catColor);
 
-      const catPos = categoryComputedPositions[catIdx] || { x: catIdx % 2 === 0 ? -1600 : 1600, y: catIdx * 600, dir: catIdx % 2 === 0 ? -1 : 1 };
+      const catPos = categoryComputedPositions[catIdx] || { x: catIdx % 2 === 0 ? -catXBase : catXBase, y: catIdx * 600, dir: catIdx % 2 === 0 ? -1 : 1 };
       const catX = catPos.x;
       const catY = catPos.y;
       const dir = catPos.dir;
@@ -551,14 +777,25 @@ function KanjiAtlasFlowInner({
 
       if (mainJukugos.length === 0) return;
 
-      const col1X = catX + dir * 540;
-      const col2X = catX + dir * 1350;
-      const col3X = catX + dir * 2100;
+      // Prevent category cards from colliding with jukugo cards even when category labels are very long
+      const catLabel = String(cat.kanji || cat.name || cat.label || "");
+      const maxLineChars = catLabel.length > 22 && catLabel.includes(" / ")
+        ? Math.max(...catLabel.split(" / ").map((s) => s.length))
+        : (catLabel.length > 22 ? Math.ceil(catLabel.length / 2) : catLabel.length);
+      const estCatHalfW = Math.max(90, Math.min(200, maxLineChars * 8.5 + 35));
+      const col1Offset = Math.max(540, estCatHalfW + 360);
+
+      const col1X = catX + dir * col1Offset;
+      const col3X = col1X + dir * leafDistance;
+      const col2X = col1X + dir * Math.round(leafDistance * 0.52);
 
       const subCompoundRequests: Map<string, { subWord: string; meaning: string; parentJkIds: string[]; preferredY: number }> = new Map();
       const leafKanjiRequests: Map<string, { char: string; parentIds: string[]; preferredY: number; animIndex?: number }> = new Map();
 
       const jukugoSpacingY = 160;
+      const subSpacingY = 160;
+      const leafSpacingY = 160; // Perfectly aligns 1:1 with jukugoSpacingY (160px) for straight horizontal parallel lines
+
       const numJk = mainJukugos.length;
       const startJukugoY = catY - ((numJk - 1) * jukugoSpacingY) / 2;
 
@@ -679,7 +916,6 @@ function KanjiAtlasFlowInner({
       // Render Sub-Jukugo Cards in Column 2
       const subCompArray = Array.from(subCompoundRequests.values());
       subCompArray.sort((a, b) => a.preferredY - b.preferredY);
-      const subSpacingY = 160;
       const numSub = subCompArray.length;
       const startSubY = catY - ((numSub - 1) * subSpacingY) / 2;
 
@@ -749,10 +985,8 @@ function KanjiAtlasFlowInner({
       const leafRequestsArray = Array.from(leafKanjiRequests.values());
       leafRequestsArray.sort((a, b) => a.preferredY - b.preferredY);
 
-      const leafSpacingY = 160; // Perfectly aligns 1:1 with jukugoSpacingY (160px) for straight horizontal parallel lines
       const numLeaves = leafRequestsArray.length;
       const startLeafY = catY - ((numLeaves - 1) * leafSpacingY) / 2;
-
       leafRequestsArray.forEach((lReq, lIdx) => {
         const leafNodeId = `leaf-${cat.id}-${lReq.char}`;
         const leafX = col3X;
@@ -868,14 +1102,38 @@ function KanjiAtlasFlowInner({
     });
 
     const deduplicatedEdges = Array.from(uniqueEdgesMap.values());
+    const edgeLayoutMap = computeEdgeLayoutMap(deduplicatedEdges, nodePosMap, _isExport);
+    deduplicatedEdges.forEach((edge: any) => {
+      const info = edgeLayoutMap.get(edge.id);
+      if (info) {
+        edge.data = { ...(edge.data || {}), ...info };
+      }
+    });
 
     return {
       positionedNodes,
       nodePosMap,
       deduplicatedEdges,
       catColorMap,
+      edgeLayoutMap,
     };
-  }, [initialRawNodes, initialRawEdges, kanjiMap, jukugoMap]);
+  }, [initialRawNodes, initialRawEdges, kanjiMap, jukugoMap, computeEdgeLayoutMap]);
+
+  const activeLayout = useMemo(() => {
+    return generateAtlasLayout(isExporting);
+  }, [generateAtlasLayout, isExporting]);
+
+  const { positionedNodes, nodePosMap, deduplicatedEdges, catColorMap } = activeLayout;
+
+  // Automatically expand all categories when defaultAllExpanded is enabled
+  useEffect(() => {
+    if (defaultAllExpanded && positionedNodes.length > 0) {
+      setIsAllExpanded(true);
+      setAreCategoriesVisible(true);
+      const catNodes = positionedNodes.filter((n: any) => n.type === "bottom" || n.type === "category");
+      setExpandedCategoryIds(new Set(catNodes.map((c: any) => c.id)));
+    }
+  }, [defaultAllExpanded, positionedNodes]);
 
   // Helper to focus camera on a specific category cluster
   const focusOnCategoryCluster = (catId: string, duration: number = 800) => {
@@ -970,17 +1228,21 @@ function KanjiAtlasFlowInner({
     }
   };
 
-  // Initial Camera Focus centered on Root Node at startup
+  // Initial Camera Focus centered on Root Node (or fitting all nodes if defaultAllExpanded)
   const initialFocusedRef = useRef(false);
   useEffect(() => {
     if (positionedNodes.length > 0 && !initialFocusedRef.current) {
       initialFocusedRef.current = true;
       setTimeout(() => {
-        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-        setCenter(0, 0, { zoom: isMobile ? 0.85 : 1.05, duration: 600 });
+        if (defaultAllExpanded) {
+          fitView({ padding: 0.18, duration: 600 });
+        } else {
+          const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+          setCenter(0, 0, { zoom: isMobile ? 0.85 : 1.05, duration: 600 });
+        }
       }, 150);
     }
-  }, [positionedNodes, setCenter]);
+  }, [positionedNodes, setCenter, fitView, defaultAllExpanded]);
 
   // Auto-expand root & parent category when activeJukugoWord or activeNodeId is set externally
   useEffect(() => {
@@ -1153,6 +1415,14 @@ function KanjiAtlasFlowInner({
         } else {
           isVisible = false; // Hide all rest!
         }
+      } else if (isAllExpanded) {
+        // FULL NODE MODE: All nodes are expanded and visible
+        isVisible = true;
+        if (activeNodeId) {
+          isActiveStep = node.id === activeNodeId;
+        } else if (activeJukugoWord) {
+          isActiveStep = nodeWord === activeJukugoWord;
+        }
       } else if (activeJukugoWord || activeNodeId) {
         // IF A NODE IS SELECTED:
         // Keep ONLY exact connected subnet visible, hide all unrelated nodes!
@@ -1195,16 +1465,18 @@ function KanjiAtlasFlowInner({
         origin: [0.5, 0.5] as [number, number],
         data: { 
           ...node,
-          isExpanded: isCategory ? (parentCatId ? expandedCategoryIds.has(parentCatId) : false) : true,
+          isAllExpanded,
+          isExporting,
+          isExpanded: isAllExpanded ? true : (isCategory ? (parentCatId ? expandedCategoryIds.has(parentCatId) : false) : true),
           hasChildren: isCategory,
           isActiveStep,
-          isDimmed: false,
-          isVisible,
-          animDelayMs: selectedEdge ? 0 : node.animDelayMs,
+          isDimmed: isAllExpanded ? false : false,
+          isVisible: isAllExpanded ? true : isVisible,
+          animDelayMs: isExporting || isAllExpanded ? 0 : (selectedEdge ? 0 : node.animDelayMs),
         },
       };
     });
-  }, [positionedNodes, areCategoriesVisible, expandedCategoryIds, selectedRelationEdgeId, selectedRelationConnectedIds, activeJukugoWord, activeNodeId, deduplicatedEdges, activeNodeConnectedIds]);
+  }, [positionedNodes, areCategoriesVisible, expandedCategoryIds, selectedRelationEdgeId, selectedRelationConnectedIds, activeJukugoWord, activeNodeId, deduplicatedEdges, activeNodeConnectedIds, isAllExpanded, isExporting]);
 
   const edges = useMemo(() => {
     const nodeVisibilityMap = new Map<string, boolean>();
@@ -1212,144 +1484,8 @@ function KanjiAtlasFlowInner({
       nodeVisibilityMap.set(n.id, Boolean(n.data?.isVisible));
     });
 
-    // 1. Dynamic edge layout & anti-collision placement calculation
-    const edgeLayoutMap = new Map<string, {
-      curveOffset?: number;
-      customLabelPos?: { x: number; y: number };
-      tPos?: number;
-      edgeIndex?: number;
-    }>();
-
-    // Hierarchy leaf edges (penyusun) use direct handle-relative positioning in CustomHierarchyEdge
-    const penyusunEdges = deduplicatedEdges.filter((e: any) => !e.isCrossLink && (e.label || "").trim().toLowerCase() === "penyusun");
-    penyusunEdges.forEach((edge, pIdx) => {
-      edgeLayoutMap.set(edge.id, {
-        edgeIndex: pIdx,
-      });
-    });
-
-    // C. Vertical Same-Column Cross-Links: Concentric Arcs & Collision-free Labels
-    const vertCrossLinks: any[] = [];
-    const otherCrossLinks: any[] = [];
-
-    deduplicatedEdges.forEach((edge: any) => {
-      if (!edge.isCrossLink) return;
-      const sPos = nodePosMap.get(edge.source);
-      const tPos = nodePosMap.get(edge.target);
-      if (!sPos || !tPos) return;
-
-      const dx = Math.abs(tPos.x - sPos.x);
-      const dy = Math.abs(tPos.y - sPos.y);
-
-      if (dx < 160 && dy > 100) {
-        vertCrossLinks.push(edge);
-      } else {
-        otherCrossLinks.push(edge);
-      }
-    });
-
-    const colGroups = new Map<string, any[]>();
-    vertCrossLinks.forEach((e) => {
-      const sPos = nodePosMap.get(e.source)!;
-      const colKey = sPos.x < 0 ? "left" : "right";
-      const list = colGroups.get(colKey) || [];
-      list.push(e);
-      colGroups.set(colKey, list);
-    });
-
-    colGroups.forEach((groupEdges, colKey) => {
-      const isLeft = colKey === "left";
-      const dir = isLeft ? -1 : 1;
-
-      // Sort by span (smaller jumps first, then by vertical midY)
-      groupEdges.sort((a, b) => {
-        const sA = nodePosMap.get(a.source)!;
-        const tA = nodePosMap.get(a.target)!;
-        const sB = nodePosMap.get(b.source)!;
-        const tB = nodePosMap.get(b.target)!;
-        const spanA = Math.abs(tA.y - sA.y);
-        const spanB = Math.abs(tB.y - sB.y);
-        if (spanA !== spanB) return spanA - spanB;
-        const midYA = (sA.y + tA.y) / 2;
-        const midYB = (sB.y + tB.y) / 2;
-        return midYA - midYB;
-      });
-
-      const placedArcs: Array<{ yMin: number; yMax: number; offset: number; midY: number; labelW: number; labelTPos: number }> = [];
-
-      groupEdges.forEach((edge) => {
-        const sPos = nodePosMap.get(edge.source)!;
-        const tPos = nodePosMap.get(edge.target)!;
-        const yMin = Math.min(sPos.y, tPos.y);
-        const yMax = Math.max(sPos.y, tPos.y);
-        const span = yMax - yMin;
-        const jump = Math.max(1, Math.round(span / 160));
-        const midY = (sPos.y + tPos.y) / 2;
-
-        const labelText = typeof edge.label === "string" ? edge.label.replace(/_/g, " ") : "";
-        const labelW = Math.max(120, labelText.length * 8.5 + 32);
-        const halfW = labelW / 2;
-
-        // Base offset guaranteed to clear card horizontally:
-        // At apex (t = 0.5), distance from handle is 0.75 * baseOffset.
-        // We require: 0.75 * baseOffset >= halfW + 45px
-        const minClearanceOffset = Math.ceil((halfW + 45) / 0.75);
-        let baseOffset = Math.max(minClearanceOffset, 200) + (jump - 1) * 55;
-
-        // Ensure concentric curves don't collide with each other
-        while (placedArcs.some((arc) => {
-          const yOverlap = Math.max(0, Math.min(yMax, arc.yMax) - Math.max(yMin, arc.yMin));
-          return yOverlap > 40 && Math.abs(baseOffset - arc.offset) < 55;
-        })) {
-          baseOffset += 50;
-        }
-
-        // Check if another placed arc in this column has a close midY (within 55px)
-        let labelTPos = 0.50;
-        const confArc = placedArcs.find((arc) => {
-          return Math.abs(midY - arc.midY) < 55 && Math.abs(baseOffset - arc.offset) < (halfW + arc.labelW / 2 + 30);
-        });
-
-        if (confArc) {
-          // Stagger labelTPos: if earlier arc is at 0.50, stagger this one to 0.38 or 0.62
-          labelTPos = confArc.labelTPos === 0.50 ? 0.38 : (confArc.labelTPos === 0.38 ? 0.62 : 0.50);
-        }
-
-        placedArcs.push({ yMin, yMax, offset: baseOffset, midY, labelW, labelTPos });
-
-        const curveOffset = dir * baseOffset;
-
-        edgeLayoutMap.set(edge.id, {
-          curveOffset,
-          tPos: labelTPos,
-        });
-      });
-    });
-
-    // D. Other Cross-Links (e.g. passing close to root node)
-    otherCrossLinks.forEach((edge) => {
-      const sPos = nodePosMap.get(edge.source)!;
-      const tPos = nodePosMap.get(edge.target)!;
-      const midX = (sPos.x + tPos.x) / 2;
-      const midY = (sPos.y + tPos.y) / 2;
-      const distFromCenter = Math.sqrt(midX * midX + midY * midY);
-
-      if (distFromCenter < 380) {
-        const dirX = distFromCenter > 1 ? midX / distFromCenter : 0;
-        const dirY = distFromCenter > 1 ? midY / distFromCenter : -1;
-        const ctrlX = midX + dirX * 320;
-        const ctrlY = midY + dirY * 320;
-        const lx = (sPos.x + 2 * ctrlX + tPos.x) / 4;
-        const ly = (sPos.y + 2 * ctrlY + tPos.y) / 4;
-        // const labelText = typeof edge.label === "string" ? edge.label.replace(/_/g, " ") : "";
-        // const labelW = Math.max(120, labelText.length * 8.5 + 32);
-        // const labelH = 34;
-
-        edgeLayoutMap.set(edge.id, {
-          customLabelPos: { x: lx, y: ly },
-        });
-      }
-    });
+    // Dynamic edge layout & 2D anti-collision placement calculation
+    const edgeLayoutMap = computeEdgeLayoutMap(deduplicatedEdges, nodePosMap, isExporting);
 
     const formattedEdges = deduplicatedEdges.map((edge: any) => {
       const isSelectedRelation = selectedRelationEdgeId === edge.id;
@@ -1388,7 +1524,9 @@ function KanjiAtlasFlowInner({
       
       // When a relation edge is selected, show selected relation edge AND connected branch edges!
       let isEdgeVisible = false;
-      if (selectedRelationEdgeId) {
+      if (isAllExpanded) {
+        isEdgeVisible = true;
+      } else if (selectedRelationEdgeId) {
         const isSrcInPath = selectedRelationConnectedIds.has(edge.source);
         const isTgtInPath = selectedRelationConnectedIds.has(edge.target);
         isEdgeVisible = isSelectedRelation || (isSrcInPath && isTgtInPath);
@@ -1410,6 +1548,9 @@ function KanjiAtlasFlowInner({
         label: edgeLabel,
         data: {
           ...edge.data,
+          isAllExpanded,
+          isExporting,
+          isVisible: isEdgeVisible,
           isSelected: isSelectedRelation,
           onSelectRelation: handleSelectRelation,
           curveOffset: layoutInfo?.curveOffset,
@@ -1434,15 +1575,15 @@ function KanjiAtlasFlowInner({
           strokeDasharray: edge.style?.strokeDasharray || undefined,
           opacity: isEdgeVisible ? 1 : 0,
           pointerEvents: isEdgeVisible ? "all" : "none",
-          transition: "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
-          transitionDelay: isEdgeVisible ? `${edgeAnimDelay}ms` : "0ms",
+          transition: isExporting ? "none" : "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
+          transitionDelay: isExporting ? "0ms" : (isEdgeVisible ? `${edgeAnimDelay}ms` : "0ms"),
           ...edge.style,
         },
       };
     });
 
     return formattedEdges;
-  }, [positionedNodes, deduplicatedEdges, nodePosMap, catColorMap, nodes, selectedRelationEdgeId, selectedRelationConnectedIds, activeJukugoWord, activeNodeId, activeNodeConnectedIds]);
+  }, [positionedNodes, deduplicatedEdges, nodePosMap, catColorMap, nodes, selectedRelationEdgeId, selectedRelationConnectedIds, activeJukugoWord, activeNodeId, activeNodeConnectedIds, isAllExpanded, isExporting]);
 
   // Click node handler - Progressive Sequenced Hierarchy Reveal, History Redirection & SFX Focus
   const onNodeClick = (_: any, node: any) => {
@@ -1553,8 +1694,480 @@ function KanjiAtlasFlowInner({
     }
   };
 
+  // Toggle Full Expanded Node Mode
+  const toggleExpandAll = useCallback(() => {
+    setIsAllExpanded((prev) => {
+      const next = !prev;
+      if (next) {
+        setAreCategoriesVisible(true);
+        const catNodes = positionedNodes.filter((n: any) => n.type === "bottom" || n.type === "category");
+        setExpandedCategoryIds(new Set(catNodes.map((c: any) => c.id)));
+        setTimeout(() => {
+          fitView({ padding: 0.15, duration: 800 });
+        }, 120);
+      } else {
+        setAreCategoriesVisible(false);
+        setExpandedCategoryIds(new Set());
+        setOpenCategoryHistory([]);
+        setTimeout(() => {
+          const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+          setCenter(0, 0, { zoom: isMobile ? 0.85 : 1.05, duration: 600 });
+        }, 150);
+      }
+      return next;
+    });
+  }, [positionedNodes, fitView, setCenter]);
+
+  // Download high-resolution PNG image (Full Node & Relasi)
+  const downloadPng = useCallback(async (theme: "dark" | "light" = "dark") => {
+    try {
+      setIsExporting(true);
+      setIsAllExpanded(true);
+      setAreCategoriesVisible(true);
+
+      const exportLayout = generateAtlasLayout(true);
+      const catNodes = exportLayout.positionedNodes.filter((n: any) => n.type === "bottom" || n.type === "category");
+      setExpandedCategoryIds(new Set(catNodes.map((c: any) => c.id)));
+
+      // 1. Wait for document web fonts to be fully loaded
+      if (document.fonts) {
+        try {
+          await document.fonts.ready;
+        } catch (_) {}
+      }
+
+      const viewportEl = containerRef.current?.querySelector(".react-flow__viewport") as HTMLElement;
+      if (!viewportEl) {
+        throw new Error("Elemen viewport grafik tidak ditemukan.");
+      }
+
+      // 2. Wait until all expected export nodes are mounted in the DOM
+      const expectedCount = exportLayout.positionedNodes.length;
+      let attempts = 0;
+      while (attempts < 30) {
+        const curNodes = viewportEl.querySelectorAll(".react-flow__node");
+        if (curNodes.length >= expectedCount) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        attempts++;
+      }
+
+      // 3. Wait for browser layout and two animation frames to paint
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
+      // 4. Ensure all node and edge DOM elements are explicitly unhidden
+      const nodeEls = viewportEl.querySelectorAll(".react-flow__node");
+      nodeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        htmlEl.style.visibility = "visible";
+        htmlEl.style.opacity = "1";
+      });
+      const edgeEls = viewportEl.querySelectorAll(".react-flow__edge");
+      edgeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        htmlEl.style.visibility = "visible";
+        htmlEl.style.opacity = "1";
+      });
+
+      // 4. Calculate true bounding box from exportLayout.positionedNodes
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+
+      exportLayout.positionedNodes.forEach((node: any) => {
+        const x = typeof node.x === "number" ? node.x : 0;
+        const y = typeof node.y === "number" ? node.y : 0;
+
+        let halfW = 220;
+        let halfH = 85;
+
+        if (node.isRoot || node.type === "root") {
+          halfW = 260;
+          halfH = 110;
+        } else if (node.type === "bottom" || node.type === "category") {
+          halfW = 160;
+          halfH = 65;
+        } else if (node.type === "leafKanji") {
+          halfW = 210;
+          halfH = 85;
+        } else {
+          halfW = 220;
+          halfH = 85;
+        }
+
+        if (x - halfW < minX) minX = x - halfW;
+        if (x + halfW > maxX) maxX = x + halfW;
+        if (y - halfH < minY) minY = y - halfH;
+        if (y + halfH > maxY) maxY = y + halfH;
+      });
+
+      // Account for cross-link curves and badges that bow outward
+      exportLayout.deduplicatedEdges.forEach((edge: any) => {
+        if (edge.isCrossLink) {
+          const sPos = exportLayout.nodePosMap.get(edge.source);
+          const tPos = exportLayout.nodePosMap.get(edge.target);
+          if (sPos && tPos) {
+            const midX = (sPos.x + tPos.x) / 2;
+            const curveOffset = Math.abs((edge.data as any)?.curveOffset || 240);
+            const labelW = (edge.data as any)?.labelW || 300;
+            const halfW = labelW / 2;
+            if (midX < 0) {
+              if (midX - curveOffset - halfW - 80 < minX) minX = midX - curveOffset - halfW - 80;
+            } else {
+              if (midX + curveOffset + halfW + 80 > maxX) maxX = midX + curveOffset + halfW + 80;
+            }
+          }
+        }
+      });
+
+      const padding = 180;
+      const naturalWidth = Math.round(maxX - minX + padding * 2);
+      const naturalHeight = Math.round(maxY - minY + padding * 2);
+      const translateX = -minX + padding;
+      const translateY = -minY + padding;
+
+      const dataUrl = await toPng(viewportEl, {
+        backgroundColor: theme === "light" ? "#ffffff" : "#0f172a",
+        width: naturalWidth,
+        height: naturalHeight,
+        pixelRatio: 1,
+        skipFonts: true,
+        fontEmbedCSS: "",
+        style: {
+          width: `${naturalWidth}px`,
+          height: `${naturalHeight}px`,
+          transform: `translate(${translateX}px, ${translateY}px) scale(1)`,
+        },
+        filter: (domNode: any) => {
+          if (!domNode) return true;
+          const cls = domNode.classList;
+          if (
+            cls &&
+            (cls.contains("react-flow__controls") ||
+              cls.contains("react-flow__panel") ||
+              cls.contains("react-flow__attribution") ||
+              cls.contains("export-ignore"))
+          ) {
+            return false;
+          }
+          return true;
+        },
+      });
+
+      const rootNode = exportLayout.positionedNodes.find((n: any) => n.type === "root" || n.isRoot);
+      const charName = kanjiChar || rootNode?.kanji || rootNode?.character || "Kanji";
+
+      const a = document.createElement("a");
+      a.download = `Semantik_Graph_${charName}_Full_Node_Relasi_${theme}.png`;
+      a.href = dataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Restore interactive state and camera centered at root
+      setIsAllExpanded(false);
+      setAreCategoriesVisible(false);
+      setExpandedCategoryIds(new Set());
+      setTimeout(() => {
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        setCenter(0, 0, { zoom: isMobile ? 0.85 : 1.05, duration: 400 });
+      }, 100);
+    } catch (err: any) {
+      console.error("Gagal mengunduh gambar PNG:", err);
+      alert("Gagal mengunduh gambar semantik: " + (err?.message || "Terjadi kesalahan"));
+    } finally {
+      setIsExporting(false);
+    }
+  }, [generateAtlasLayout, kanjiChar, setCenter]);
+
+  // Download SVG vector image (Full Node & Relasi)
+  const downloadSvg = useCallback(async () => {
+    try {
+      setIsExporting(true);
+      setIsAllExpanded(true);
+      setAreCategoriesVisible(true);
+
+      const exportLayout = generateAtlasLayout(true);
+      const catNodes = exportLayout.positionedNodes.filter((n: any) => n.type === "bottom" || n.type === "category");
+      setExpandedCategoryIds(new Set(catNodes.map((c: any) => c.id)));
+
+      // 1. Wait for document web fonts to be fully loaded
+      if (document.fonts) {
+        try {
+          await document.fonts.ready;
+        } catch (_) {}
+      }
+
+      const viewportEl = containerRef.current?.querySelector(".react-flow__viewport") as HTMLElement;
+      if (!viewportEl) {
+        throw new Error("Elemen viewport grafik tidak ditemukan.");
+      }
+
+      // 2. Wait until all expected export nodes are mounted in the DOM
+      const expectedCount = exportLayout.positionedNodes.length;
+      let attempts = 0;
+      while (attempts < 30) {
+        const curNodes = viewportEl.querySelectorAll(".react-flow__node");
+        if (curNodes.length >= expectedCount) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        attempts++;
+      }
+
+      // 3. Wait for browser layout and two animation frames to paint
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
+      // 4. Ensure all node and edge DOM elements are explicitly unhidden
+      const nodeEls = viewportEl.querySelectorAll(".react-flow__node");
+      nodeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        htmlEl.style.visibility = "visible";
+        htmlEl.style.opacity = "1";
+      });
+      const edgeEls = viewportEl.querySelectorAll(".react-flow__edge");
+      edgeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        htmlEl.style.visibility = "visible";
+        htmlEl.style.opacity = "1";
+      });
+
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+
+      exportLayout.positionedNodes.forEach((node: any) => {
+        const x = typeof node.x === "number" ? node.x : 0;
+        const y = typeof node.y === "number" ? node.y : 0;
+
+        let halfW = 220;
+        let halfH = 85;
+
+        if (node.isRoot || node.type === "root") {
+          halfW = 260;
+          halfH = 110;
+        } else if (node.type === "bottom" || node.type === "category") {
+          halfW = 160;
+          halfH = 65;
+        } else if (node.type === "leafKanji") {
+          halfW = 210;
+          halfH = 85;
+        } else {
+          halfW = 220;
+          halfH = 85;
+        }
+
+        if (x - halfW < minX) minX = x - halfW;
+        if (x + halfW > maxX) maxX = x + halfW;
+        if (y - halfH < minY) minY = y - halfH;
+        if (y + halfH > maxY) maxY = y + halfH;
+      });
+
+      exportLayout.deduplicatedEdges.forEach((edge: any) => {
+        if (edge.isCrossLink) {
+          const sPos = exportLayout.nodePosMap.get(edge.source);
+          const tPos = exportLayout.nodePosMap.get(edge.target);
+          if (sPos && tPos) {
+            const midX = (sPos.x + tPos.x) / 2;
+            const curveOffset = Math.abs((edge.data as any)?.curveOffset || 240);
+            const labelW = (edge.data as any)?.labelW || 300;
+            const halfW = labelW / 2;
+            if (midX < 0) {
+              if (midX - curveOffset - halfW - 80 < minX) minX = midX - curveOffset - halfW - 80;
+            } else {
+              if (midX + curveOffset + halfW + 80 > maxX) maxX = midX + curveOffset + halfW + 80;
+            }
+          }
+        }
+      });
+
+      const padding = 180;
+      const naturalWidth = Math.round(maxX - minX + padding * 2);
+      const naturalHeight = Math.round(maxY - minY + padding * 2);
+      const translateX = -minX + padding;
+      const translateY = -minY + padding;
+
+      const dataUrl = await toSvg(viewportEl, {
+        backgroundColor: "#ffffff",
+        width: naturalWidth,
+        height: naturalHeight,
+        skipFonts: true,
+        fontEmbedCSS: "",
+        style: {
+          width: `${naturalWidth}px`,
+          height: `${naturalHeight}px`,
+          transform: `translate(${translateX}px, ${translateY}px) scale(1)`,
+        },
+        filter: (domNode: any) => {
+          if (!domNode) return true;
+          const cls = domNode.classList;
+          if (
+            cls &&
+            (cls.contains("react-flow__controls") ||
+              cls.contains("react-flow__panel") ||
+              cls.contains("react-flow__attribution") ||
+              cls.contains("export-ignore"))
+          ) {
+            return false;
+          }
+          return true;
+        },
+      });
+
+      const rootNode = exportLayout.positionedNodes.find((n: any) => n.type === "root" || n.isRoot);
+      const charName = kanjiChar || rootNode?.kanji || rootNode?.character || "Kanji";
+
+      const a = document.createElement("a");
+      a.download = `Semantik_Graph_${charName}_Full_Node_Relasi.svg`;
+      a.href = dataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      setIsAllExpanded(false);
+      setAreCategoriesVisible(false);
+      setExpandedCategoryIds(new Set());
+      setTimeout(() => {
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        setCenter(0, 0, { zoom: isMobile ? 0.85 : 1.05, duration: 400 });
+      }, 100);
+    } catch (err: any) {
+      console.error("Gagal mengunduh SVG:", err);
+      alert("Gagal mengunduh SVG semantik: " + (err?.message || "Terjadi kesalahan"));
+    } finally {
+      setIsExporting(false);
+    }
+  }, [generateAtlasLayout, kanjiChar, setCenter]);
+
+  // Download JSON structure (Full Node & Relasi)
+  const downloadJson = useCallback(() => {
+    try {
+      const exportLayout = generateAtlasLayout(true);
+      const rootNode = exportLayout.positionedNodes.find((n: any) => n.type === "root" || n.isRoot);
+      const charName = kanjiChar || rootNode?.kanji || rootNode?.character || "Kanji";
+
+      const exportData = {
+        title: `Grafik Semantik Penuh Kanji ${charName}`,
+        kanji: charName,
+        reading: rootNode?.reading || rootNode?.subLabel || "",
+        meaning: kanjiMeaning || rootNode?.meaning || rootNode?.description || "",
+        exportedAt: new Date().toISOString(),
+        totalNodes: exportLayout.positionedNodes.length,
+        totalRelations: exportLayout.deduplicatedEdges.length,
+        nodes: exportLayout.positionedNodes.map((n: any) => ({
+          id: n.id,
+          type: n.type,
+          label: n.kanji || n.character || n.label || n.name || "",
+          reading: (n.reading || n.romaji || n.subLabel || "").replace(/[()]/g, ""),
+          meaning: n.meaning || n.description || n.arti || "",
+          category: n.categoryName || n.parentPill || (n.type === "category" ? n.label : undefined),
+          color: n.categoryColor || n.color,
+          position: { x: Math.round(n.x), y: Math.round(n.y) },
+        })),
+        relations: exportLayout.deduplicatedEdges.map((e: any) => {
+          const srcNode = exportLayout.positionedNodes.find((n: any) => n.id === e.source);
+          const tgtNode = exportLayout.positionedNodes.find((n: any) => n.id === e.target);
+          return {
+            id: e.id,
+            source: e.source,
+            sourceLabel: srcNode?.kanji || srcNode?.label || e.source,
+            target: e.target,
+            targetLabel: tgtNode?.kanji || tgtNode?.label || e.target,
+            predicate: e.predicate || e.label || "relasi",
+            isCrossLink: Boolean(e.isCrossLink),
+            color: e.color,
+          };
+        }),
+      };
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.download = `Semantik_Graph_${charName}_Full_Node_Relasi.json`;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      console.error("Gagal mengunduh JSON:", err);
+      alert("Gagal mengunduh data JSON semantik: " + (err?.message || "Terjadi kesalahan"));
+    }
+  }, [generateAtlasLayout, kanjiChar, kanjiMeaning]);
+
+  // Download Excel Workbook (Full Node & Relasi)
+  const downloadXlsx = useCallback(async () => {
+    try {
+      const exportLayout = generateAtlasLayout(true);
+      const rootNode = exportLayout.positionedNodes.find((n: any) => n.type === "root" || n.isRoot);
+      const charName = kanjiChar || rootNode?.kanji || rootNode?.character || "Kanji";
+
+      const wb = XLSX.utils.book_new();
+
+      const nodesData = exportLayout.positionedNodes.map((n: any) => ({
+        ID: n.id,
+        Tipe:
+          n.type === "root"
+            ? "Kanji Inti"
+            : n.type === "bottom" || n.type === "category"
+            ? "Kategori Semantik"
+            : n.type === "sub-bottom" || n.type === "sub"
+            ? "Kata Jukugo"
+            : "Kanji Penyusun",
+        Karakter_Label: n.kanji || n.character || n.label || "",
+        Cara_Baca: (n.reading || n.romaji || n.subLabel || "").replace(/[()]/g, ""),
+        Arti_Makna: n.meaning || n.description || n.arti || "",
+        Kategori: n.categoryName || (n.type === "category" ? n.label : ""),
+        Koordinat_X: Math.round(n.x),
+        Koordinat_Y: Math.round(n.y),
+      }));
+      const wsNodes = XLSX.utils.json_to_sheet(nodesData);
+      XLSX.utils.book_append_sheet(wb, wsNodes, "Nodes");
+
+      const edgesData = exportLayout.deduplicatedEdges.map((e: any) => {
+        const srcNode = exportLayout.positionedNodes.find((n: any) => n.id === e.source);
+        const tgtNode = exportLayout.positionedNodes.find((n: any) => n.id === e.target);
+        return {
+          ID_Relasi: e.id,
+          Sumber_ID: e.source,
+          Sumber_Label: srcNode?.kanji || srcNode?.label || e.source,
+          Target_ID: e.target,
+          Target_Label: tgtNode?.kanji || tgtNode?.label || e.target,
+          Hubungan_Predikat: e.predicate || e.label || "relasi",
+          Tipe_Relasi: e.isCrossLink ? "Cross-Link (Antar Kata)" : "Hirarki (Pohon)",
+        };
+      });
+      const wsEdges = XLSX.utils.json_to_sheet(edgesData);
+      XLSX.utils.book_append_sheet(wb, wsEdges, "Relasi");
+
+      XLSX.writeFile(wb, `Semantik_Graph_${charName}_Full_Node_Relasi.xlsx`);
+    } catch (err: any) {
+      console.error("Gagal mengunduh Excel:", err);
+      alert("Gagal mengunduh Excel semantik: " + (err?.message || "Terjadi kesalahan"));
+    }
+  }, [generateAtlasLayout, kanjiChar]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      downloadPng,
+      downloadSvg,
+      downloadJson,
+      downloadXlsx,
+      toggleExpandAll,
+      isAllExpanded,
+      isExporting,
+    }),
+    [downloadPng, downloadSvg, downloadJson, downloadXlsx, toggleExpandAll, isAllExpanded, isExporting]
+  );
+
   return (
-    <div className="w-full h-full bg-slate-50 flex flex-col font-sans select-none relative overflow-hidden">
+    <div ref={containerRef} className="w-full h-full bg-slate-50 flex flex-col font-sans select-none relative overflow-hidden">
       {/* React Flow Canvas */}
       <ReactFlow
         nodes={nodes}
@@ -1591,16 +2204,18 @@ function KanjiAtlasFlowInner({
       >
         <Background color="#cbd5e1" gap={20} size={1} />
         {/* Integrated React Flow Controls at bottom-left position */}
-        <Controls position="bottom-left" className="bg-white/95 backdrop-blur-sm border-2 border-slate-200 rounded-xl sm:rounded-2xl shadow-lg text-slate-700 overflow-hidden" />
+        <Controls position="bottom-left" className="bg-white/95 backdrop-blur-sm border-2 border-slate-200 rounded-xl sm:rounded-2xl shadow-lg text-slate-700 overflow-hidden export-ignore" />
       </ReactFlow>
     </div>
   );
-}
+});
 
-export default function KanjiAtlasFlow(props: any) {
+const KanjiAtlasFlow = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps>((props, ref) => {
   return (
     <ReactFlowProvider>
-      <KanjiAtlasFlowInner {...props} />
+      <KanjiAtlasFlowInner {...props} ref={ref} />
     </ReactFlowProvider>
   );
-}
+});
+
+export default KanjiAtlasFlow;

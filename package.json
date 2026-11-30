@@ -15,6 +15,7 @@
     "canvas-confetti": "^1.9.4",
     "d3-force": "^3.0.0",
     "d3-hierarchy": "^3.1.2",
+    "html-to-image": "^1.11.13",
     "kanjivg-js": "^1.1.5",
     "lucide-react": "^1.21.0",
     "react": "^19.2.6",

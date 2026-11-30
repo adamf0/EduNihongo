@@ -5,7 +5,7 @@ import { api } from "../../Common/Utility/api";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CancelButton } from "../../Common/Component/Atoms/CancelButton";
 import { CancelAndReturnButton } from "../../Common/Component/Atoms/CancelAndReturnButton";
-import KanjiAtlasFlow from "../../Module/Component/Atom/KanjiAtlasFlow";
+import KanjiAtlasFlow, { type KanjiAtlasFlowHandle } from "../../Module/Component/Atom/KanjiAtlasFlow";
 
 const formatGroupsToText = (groupsData: any): string => {
   let parsed = groupsData;
@@ -139,6 +139,11 @@ export const KanjiFormPage: React.FC = () => {
   const [reflectionQuestions, setReflectionQuestions] = useState<string[]>([]);
   const [nodes, setNodes] = useState<any[]>([]);
   const [edges, setEdges] = useState<any[]>([]);
+
+  // Semantic Atlas Flow Ref & Download Dropdown State
+  const atlasRef = useRef<KanjiAtlasFlowHandle>(null);
+  const [showDownloadMenu, setShowDownloadMenu] = useState(false);
+  const downloadMenuRef = useRef<HTMLDivElement>(null);
 
   // Virtual Keyboard state
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -462,6 +467,23 @@ export const KanjiFormPage: React.FC = () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, [showKeyboard]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (
+        downloadMenuRef.current &&
+        !downloadMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowDownloadMenu(false);
+      }
+    };
+    if (showDownloadMenu) {
+      document.addEventListener("mousedown", handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, [showDownloadMenu]);
 
 
 
@@ -1105,28 +1127,130 @@ export const KanjiFormPage: React.FC = () => {
                         Grafik Semantik Kanji dibangun secara otomatis dari relasi Kanji, Kategori, dan Kata Jukugo.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={!kanjiId}
-                      onClick={() => navigate(`/admin/jukugo?kanjiId=${kanjiId}`)}
-                      className={`px-4 py-2 font-semibold text-xs rounded-xl shadow-md transition flex items-center gap-2 border-none ${
-                        !kanjiId
-                          ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
-                          : "bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
-                      }`}
-                      title={!kanjiId ? "Simpan kanji terlebih dahulu untuk mengelola Jukugo" : "Kelola Data Jukugo"}
-                    >
-                      <Icon name="open_in_new" />
-                      <span>Kelola Data Jukugo</span>
-                    </button>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {/* Unduh Semantik Dropdown */}
+                      <div className="relative" ref={downloadMenuRef}>
+                        <button
+                          type="button"
+                          onClick={() => setShowDownloadMenu((prev) => !prev)}
+                          disabled={!nodes || nodes.length === 0}
+                          className={`px-3.5 py-2 font-semibold text-xs rounded-xl shadow-md transition flex items-center gap-2 border-none ${
+                            !nodes || nodes.length === 0
+                              ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                              : "bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                          }`}
+                          title="Unduh grafik semantik full node dan relasi"
+                        >
+                          <Icon name="download" className="text-sm" />
+                          <span>Unduh Semantik (Full)</span>
+                          <Icon name="arrow_drop_down" className="text-xs" />
+                        </button>
+
+                        {showDownloadMenu && (
+                          <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 text-xs font-medium animate-scale-up">
+                            <div className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                              Format Unduh (Full Graph)
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDownloadMenu(false);
+                                atlasRef.current?.downloadPng("dark");
+                              }}
+                              className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer border-none bg-transparent"
+                            >
+                              <Icon name="image" className="text-rose-600 text-sm" />
+                              <div>
+                                <div className="font-bold">Gambar PNG (Dark Theme)</div>
+                                <div className="text-[10px] text-slate-400">Resolusi tinggi latar gelap canvas</div>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDownloadMenu(false);
+                                atlasRef.current?.downloadPng("light");
+                              }}
+                              className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer border-none bg-transparent"
+                            >
+                              <Icon name="image" className="text-blue-600 text-sm" />
+                              <div>
+                                <div className="font-bold">Gambar PNG (Latar Terang)</div>
+                                <div className="text-[10px] text-slate-400">Latar putih untuk dokumen & cetak</div>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDownloadMenu(false);
+                                atlasRef.current?.downloadSvg();
+                              }}
+                              className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer border-none bg-transparent"
+                            >
+                              <Icon name="draw" className="text-amber-600 text-sm" />
+                              <div>
+                                <div className="font-bold">Gambar SVG (Vektor)</div>
+                                <div className="text-[10px] text-slate-400">Skalasi vektor tanpa pecah</div>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDownloadMenu(false);
+                                atlasRef.current?.downloadJson();
+                              }}
+                              className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer border-none bg-transparent"
+                            >
+                              <Icon name="data_object" className="text-purple-600 text-sm" />
+                              <div>
+                                <div className="font-bold">Data JSON (Full Graph)</div>
+                                <div className="text-[10px] text-slate-400">Daftar node & relasi lengkap</div>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDownloadMenu(false);
+                                atlasRef.current?.downloadXlsx();
+                              }}
+                              className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 cursor-pointer border-none bg-transparent"
+                            >
+                              <Icon name="table_chart" className="text-emerald-600 text-sm" />
+                              <div>
+                                <div className="font-bold">Spreadsheet Excel (.xlsx)</div>
+                                <div className="text-[10px] text-slate-400">Sheet Nodes & Sheet Relasi</div>
+                              </div>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!kanjiId}
+                        onClick={() => navigate(`/admin/jukugo?kanjiId=${kanjiId}`)}
+                        className={`px-4 py-2 font-semibold text-xs rounded-xl shadow-md transition flex items-center gap-2 border-none ${
+                          !kanjiId
+                            ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                            : "bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+                        }`}
+                        title={!kanjiId ? "Simpan kanji terlebih dahulu untuk mengelola Jukugo" : "Kelola Data Jukugo"}
+                      >
+                        <Icon name="open_in_new" />
+                        <span>Kelola Data Jukugo</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Interactive Dynamic Semantic Graph Canvas */}
                   <div className="relative h-[450px] w-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-inner">
                     {nodes && nodes.length > 0 ? (
                       <KanjiAtlasFlow
+                        ref={atlasRef}
                         initialRawNodes={nodes}
                         initialRawEdges={edges}
+                        kanjiChar={kanjiChar}
+                        kanjiMeaning={kanjiMeaning}
                       />
                     ) : (
                       <div className="flex items-center justify-center h-full text-slate-400 font-semibold text-xs">
