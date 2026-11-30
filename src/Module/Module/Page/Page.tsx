@@ -97,6 +97,24 @@ export const sortModuleKanjis = (kanjis: any[], moduleId?: number | string) => {
     });
   }
 
+  const isModul9 =
+    moduleId === 563 ||
+    moduleId === "563" ||
+    (typeof moduleId === "string" && /modul\s*9|perasaan|kesadaran|potensi/i.test(moduleId)) ||
+    kanjis.some((k: any) => k.character === "感" || k.character === "覚" || k.character === "志" || k.character === "能" || k.character === "愛");
+
+  if (isModul9) {
+    const order = ["感", "覚", "志", "能", "愛"];
+    return [...kanjis].sort((a: any, b: any) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
   return kanjis;
 };
 

@@ -18,6 +18,8 @@ export const MODULE_KANJI_CANONICAL_ORDER: Record<string, string[]> = {
   "561": ["化", "発", "展", "成", "増"],
   // Modul 8 (id 562): PROSES BERPIKIR DAN PENALARAN
   "562": ["認", "識", "判", "断", "想"],
+  // Modul 9 (id 563): PERASAAN, KESADARAN, DAN POTENSI DIRI
+  "563": ["感", "覚", "志", "能", "愛"],
 };
 
 export function sortModuleKanjis<T extends { character?: string; id?: number }>(
@@ -106,6 +108,24 @@ export function sortModuleKanjis<T extends { character?: string; id?: number }>(
 
   if (isModul8) {
     const order = MODULE_KANJI_CANONICAL_ORDER["562"];
+    return [...kanjis].sort((a, b) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
+  const isModul9 =
+    moduleIdentifier === 563 ||
+    moduleIdentifier === "563" ||
+    (typeof moduleIdentifier === "string" && /modul\s*9|perasaan|kesadaran|potensi/i.test(moduleIdentifier)) ||
+    kanjis.some((k) => k.character === "感" || k.character === "覚" || k.character === "志" || k.character === "能" || k.character === "愛");
+
+  if (isModul9) {
+    const order = MODULE_KANJI_CANONICAL_ORDER["563"];
     return [...kanjis].sort((a, b) => {
       const idxA = a.character ? order.indexOf(a.character) : -1;
       const idxB = b.character ? order.indexOf(b.character) : -1;

@@ -57,31 +57,31 @@ const KanjiNode = ({ data }: { data: any }) => {
     return (
       <div 
         style={animStyle}
-        className={`${animClass} bg-gradient-to-r from-[#ff2a6d] via-[#ff145a] to-[#d91244] text-white px-5 sm:px-6 py-3.5 sm:py-4 rounded-3xl shadow-2xl w-fit max-w-[90vw] sm:max-w-[540px] min-w-[280px] sm:min-w-[340px] relative border-2 border-white/50 cursor-pointer hover:scale-105 hover:shadow-rose-500/40 select-none ${
+        className={`${animClass} bg-gradient-to-r from-[#ff2a6d] via-[#ff145a] to-[#d91244] text-white px-6 sm:px-7 py-4 rounded-3xl shadow-2xl w-fit max-w-[95vw] sm:max-w-[620px] min-w-[320px] sm:min-w-[380px] relative border-2 border-white/50 cursor-pointer hover:scale-105 hover:shadow-rose-500/40 select-none ${
           isActive ? "ring-4 ring-amber-300 shadow-[0_0_40px_rgba(251,191,36,0.8)] scale-105 z-30" : !data.isExpanded ? "animate-pulse" : ""
         } ${activeGlowClass}`}
       >
         <NodeHandles Position={Position} />
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 sm:gap-5">
           {/* Left Side: Prominent Kanji Character & Reading */}
-          <div className="flex flex-col items-center justify-center shrink-0 pr-4 border-r border-white/25 min-w-[85px]">
+          <div className="flex flex-col items-center justify-center shrink-0 pr-4 sm:pr-5 border-r border-white/25 min-w-[85px] max-w-[280px]">
             <span className="text-8xl font-black tracking-wide drop-shadow-md font-serif leading-none">
               {data.kanji || data.label}
             </span>
             {reading && (
-              <span className="text-lg font-extrabold opacity-95 tracking-wide bg-black/25 px-2.5 py-0.5 rounded-full mt-1.5 text-center">
+              <span className="text-xs sm:text-sm font-extrabold opacity-95 tracking-wide bg-black/25 px-3 py-1 rounded-full mt-2 text-center max-w-[260px] leading-snug break-words">
                 ({reading})
               </span>
             )}
           </div>
 
           {/* Right Side: Badge & Meaning */}
-          <div className="flex flex-col items-start justify-center min-w-0 flex-1 text-left">
-            <div className="text-md uppercase font-black tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs whitespace-nowrap">
+          <div className="flex flex-col items-start justify-center min-w-[170px] sm:min-w-[200px] flex-1 text-left">
+            <div className="text-xs uppercase font-black tracking-widest bg-white/20 px-3 py-1 rounded-full mb-1.5 shadow-xs whitespace-nowrap">
               KANJI MODUL
             </div>
             {meaning && (
-              <span className="text-xl font-bold tracking-normal opacity-95 leading-snug whitespace-normal break-words">
+              <span className="text-lg sm:text-xl font-bold tracking-normal opacity-95 leading-snug whitespace-normal break-words">
                 {meaning}
               </span>
             )}
