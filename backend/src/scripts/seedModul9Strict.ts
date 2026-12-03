@@ -582,35 +582,35 @@ const MODUL_9_DATA: KanjiData[] = [
         "explanation": "Jawaban tepat: c. 五感"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "発表の前に、この本の（　　　）をノートに書いておきます。",
         "options": "[\"感想\", \"予感\", \"五感\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 感想"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "お世話になった先生に、（　　　）の気持ちを伝えるつもりです。",
         "options": "[\"反感\", \"感謝\", \"感覚\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 感謝"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "友だちの意見に（　　　）した後で、自分の考えを話しました。",
         "options": "[\"体感\", \"感情\", \"共感\"]",
         "correctAnswer": "2",
         "explanation": "Jawaban tepat: c. 共感"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "この映画を見れば、きっと（　　　）するでしょう。",
         "options": "[\"感動\", \"五感\", \"感想\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 感動"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "自分の（　　　）を言葉で伝えられるように、毎日日記を書いています。",
         "options": "[\"感謝\", \"感情\", \"直感\"]",
         "correctAnswer": "1",
@@ -938,35 +938,35 @@ const MODUL_9_DATA: KanjiData[] = [
         "explanation": "Jawaban tepat: a. 覚悟"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "何も見なければ、（　　　）だけで色は分かりません。",
         "options": "[\"視覚\", \"聴覚\", \"味覚\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 聴覚"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "料理を勉強するなら、（　　　）も大切にしたほうがいいです。",
         "options": "[\"味覚\", \"発覚\", \"覚悟\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 味覚"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "自分の間違いを（　　　）した後で、謝りました。",
         "options": "[\"自覚\", \"不覚\", \"視覚\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 自覚"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "問題が（　　　）すれば、店の営業は止まるでしょう。",
         "options": "[\"感覚\", \"発覚\", \"覚悟\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 発覚"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "一人で生活するなら、（　　　）を決めたほうがいいです。",
         "options": "[\"知覚\", \"聴覚\", \"覚悟\"]",
         "correctAnswer": "2",
@@ -1284,35 +1284,35 @@ const MODUL_9_DATA: KanjiData[] = [
         "explanation": "Jawaban tepat: c. 同志"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "（　　　）する会社を決めた後で、書類を書きました。",
         "options": "[\"志望\", \"有志\", \"同志\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 志望"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "他人に決めてもらわず、自分の（　　　）で選んだほうがいいです。",
         "options": "[\"有志\", \"意志\", \"同志\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 意志"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "この活動には、同じ目標を持つ（　　　）も参加する予定です。",
         "options": "[\"同志\", \"初志\", \"志向\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 同志"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "町の（　　　）が集まって、お祭りを開く予定です。",
         "options": "[\"大志\", \"初志\", \"有志\"]",
         "correctAnswer": "2",
         "explanation": "Jawaban tepat: c. 有志"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "初めの目標を思い出せば、（　　　）を忘れずに進めるでしょう。",
         "options": "[\"初志\", \"有志\", \"同志\"]",
         "correctAnswer": "0",
@@ -1709,35 +1709,35 @@ const MODUL_9_DATA: KanjiData[] = [
         "explanation": "Jawaban tepat: c. 無能"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "新しい方法を使えば、作業の（　　　）が上がるでしょう。",
         "options": "[\"才能\", \"能率\", \"本能\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 能率"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "この車は（　　　）も高いし、音も静かです。",
         "options": "[\"性能\", \"知能\", \"技能\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 性能"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "作業を始める前に、必要な（　　　）を身につけたほうがいいです。",
         "options": "[\"効能\", \"技能\", \"本能\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 技能"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "水が出る（　　　）を試した後で、機械を買いました。",
         "options": "[\"機能\", \"才能\", \"本能\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 機能"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "早めに連絡すれば、日程の変更も（　　　）でしょう。",
         "options": "[\"可能\", \"万能\", \"有能\"]",
         "correctAnswer": "0",
@@ -2107,35 +2107,35 @@ const MODUL_9_DATA: KanjiData[] = [
         "explanation": "Jawaban tepat: c. 愛読"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "父は毎朝、この新聞を（　　　）するようにしています。",
         "options": "[\"愛読\", \"恋愛\", \"友愛\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 愛読"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "（　　　）しているカメラを修理するつもりです。",
         "options": "[\"敬愛\", \"友愛\", \"愛用\"]",
         "correctAnswer": "2",
         "explanation": "Jawaban tepat: c. 愛用"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "古い人形でも、（　　　）があれば捨てないほうがいいです。",
         "options": "[\"愛読\", \"愛着\", \"恋愛\"]",
         "correctAnswer": "1",
         "explanation": "Jawaban tepat: b. 愛着"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "生徒の話を聞けば、先生の（　　　）が伝わるでしょう。",
         "options": "[\"愛好\", \"愛用\", \"愛情\"]",
         "correctAnswer": "2",
         "explanation": "Jawaban tepat: c. 愛情"
       },
       {
-        "type": "multiple",
+        "type": "fill",
         "question": "来年、（　　　）する作家に会いに行く予定です。",
         "options": "[\"愛用\", \"敬愛\", \"愛着\"]",
         "correctAnswer": "1",
