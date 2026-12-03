@@ -543,8 +543,8 @@ const MODUL_9_DATA: KanjiData[] = [
         "type": "grouping",
         "question": "Kelompokkan jukugo berikut ke dalam kategori yang tepat!",
         "words": "[\"直感\", \"感謝\", \"五感\", \"感想\", \"共感\", \"体感\", \"予感\", \"感激\", \"実感\", \"感情\", \"好感\"]",
-        "groups": "[{\"name\": \"1. Perasaan\", \"category\": \"1. Perasaan\", \"correctWords\": [\"感謝\", \"共感\", \"感激\", \"感情\"], \"items\": [\"感謝\", \"共感\", \"感激\", \"感情\"], \"1. Perasaan\": [\"感謝\", \"共感\", \"感激\", \"感情\"]}, {\"name\": \"2. Kesan dan Pengalaman\", \"category\": \"2. Kesan dan Pengalaman\", \"correctWords\": [\"感想\", \"実感\", \"好感\"], \"items\": [\"感想\", \"実感\", \"好感\"], \"2. Kesan dan Pengalaman\": [\"感想\", \"実感\", \"好感\"]}, {\"name\": \"3. Firasat dan Intuisi\", \"category\": \"3. Firasat dan Intuisi\", \"correctWords\": [\"直感\", \"予感\"], \"items\": [\"直感\", \"予感\"], \"3. Firasat dan Intuisi\": [\"直感\", \"予感\"]}, {\"name\": \"4. Pancaindra\", \"category\": \"4. Pancaindra\", \"correctWords\": [\"五感\", \"体感\"], \"items\": [\"五感\", \"体感\"], \"4. Pancaindra\": [\"五感\", \"体感\"]}]",
-        "explanation": "Kunci Jawaban:\n1. Perasaan: 感謝・共感・感激・感情\n2. Kesan dan Pengalaman: 感想・実感・好感\n3. Firasat dan Intuisi: 直感・予感\n4. Pancaindra: 五感・体感"
+        "groups": "[{\"name\": \"1. Perasaan\", \"category\": \"1. Perasaan\", \"correctWords\": [\"感謝\", \"共感\", \"感激\", \"感情\"], \"items\": [\"感謝\", \"共感\", \"感激\", \"感情\"], \"1. Perasaan\": [\"感謝\", \"共感\", \"感激\", \"感情\"]}, {\"name\": \"2. Kesan dan Pengalaman\", \"category\": \"2. Kesan dan Pengalaman\", \"correctWords\": [\"感想\", \"実感\", \"好感\"], \"items\": [\"感想\", \"実感\", \"好感\"], \"2. Kesan dan Pengalaman\": [\"感想\", \"実感\", \"好感\"]}, {\"name\": \"3. Firasat dan Intuisi\", \"category\": \"3. Firasat dan Intuisi\", \"correctWords\": [\"直感\", \"予感\"], \"items\": [\"直感\", \"予感\"], \"3. Firasat dan Intuisi\": [\"直感\", \"予感\"]}, {\"name\": \"4. Panca Indra\", \"category\": \"4. Panca Indra\", \"correctWords\": [\"五感\", \"体感\"], \"items\": [\"五感\", \"体感\"], \"4. Panca Indra\": [\"五感\", \"体感\"]}]",
+        "explanation": "Kunci Jawaban:\n1. Perasaan: 感謝・共感・感激・感情\n2. Kesan dan Pengalaman: 感想・実感・好感\n3. Firasat dan Intuisi: 直感・予感\n4. Panca Indra: 五感・体感"
       },
       {
         "type": "multiple",
@@ -1278,7 +1278,7 @@ const MODUL_9_DATA: KanjiData[] = [
       },
       {
         "type": "multiple",
-        "question": "ukugo mana yang bermakna “orang-orang yang memiliki tujuan atau cita-cita yang sama”?",
+        "question": "Jukugo mana yang bermakna “orang-orang yang memiliki tujuan atau cita-cita yang sama”?",
         "options": "[\"大志\", \"志願\", \"同志\"]",
         "correctAnswer": "2",
         "explanation": "Jawaban tepat: c. 同志"
@@ -1313,7 +1313,7 @@ const MODUL_9_DATA: KanjiData[] = [
       },
       {
         "type": "multiple",
-        "question": ". 初めの目標を思い出せば、（　　　）を忘れずに進めるでしょう。",
+        "question": "初めの目標を思い出せば、（　　　）を忘れずに進めるでしょう。",
         "options": "[\"初志\", \"有志\", \"同志\"]",
         "correctAnswer": "0",
         "explanation": "Jawaban tepat: a. 初志"
@@ -1411,7 +1411,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "能",
-                "arti": "mampu, memiliki kecakapan 力：kekuatan, daya"
+                "arti": "mampu, memiliki kecakapan"
+              },
+              {
+                "jokugo": "力",
+                "arti": "kekuatan, daya"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 能 dan 力 menjadi 能力, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kemampuan atau daya yang dimiliki seseorang untuk melakukan suatu kegiatan atau menyelesaikan tugas.”"
@@ -1423,7 +1427,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "才",
-                "arti": "bakat, kecakapan 能：kemampuan"
+                "arti": "bakat, kecakapan"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 才 dan 能 menjadi 才能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “bakat atau kemampuan yang menonjol dalam bidang tertentu.”"
@@ -1435,7 +1443,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "技",
-                "arti": "teknik, keterampilan 能：kemampuan"
+                "arti": "teknik, keterampilan"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 技 dan 能 menjadi 技能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kemampuan menerapkan suatu teknik atau keterampilan yang diperoleh melalui latihan dan pengalaman.”"
@@ -1447,7 +1459,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "知",
-                "arti": "mengetahui, memahami 能：kemampuan"
+                "arti": "mengetahui, memahami"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 知 dan 能 menjadi 知能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kemampuan berpikir, memahami, belajar, dan menyelesaikan masalah.”"
@@ -1459,7 +1475,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "有",
-                "arti": "ada, memiliki 能：kemampuan"
+                "arti": "ada, memiliki"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 有 dan 能 menjadi 有能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “keadaan memiliki kemampuan yang baik untuk menjalankan suatu pekerjaan atau tugas.”"
@@ -1471,7 +1491,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "万",
-                "arti": "segala macam, banyak hal 能：kemampuan"
+                "arti": "segala macam, banyak hal"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 万 dan 能 menjadi 万能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kemampuan menangani berbagai hal atau digunakan untuk berbagai keperluan.”"
@@ -1483,7 +1507,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "本",
-                "arti": "dasar, asal 能：kemampuan"
+                "arti": "dasar, asal"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 本 dan 能 menjadi 本能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kecenderungan atau kemampuan bawaan yang muncul secara alami tanpa harus dipelajari terlebih dahulu.”"
@@ -1495,7 +1523,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "無",
-                "arti": "tidak ada, tidak memiliki 能：kemampuan"
+                "arti": "tidak ada, tidak memiliki"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 無 dan 能 menjadi 無能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “keadaan tidak memiliki kemampuan yang diperlukan untuk suatu pekerjaan atau tugas.”"
@@ -1512,7 +1544,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "機",
-                "arti": "mekanisme, alat 能：kemampuan, daya kerja"
+                "arti": "mekanisme, alat"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan, daya kerja"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 機 dan 能 menjadi 機能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “fungsi atau peran yang dijalankan oleh suatu bagian, alat, organ, atau sistem.”"
@@ -1524,7 +1560,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "性",
-                "arti": "sifat, karakteristik 能：kemampuan, daya kerja"
+                "arti": "sifat, karakteristik"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan, daya kerja"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 性 dan 能 menjadi 性能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kemampuan kerja yang dimiliki suatu alat, mesin, atau produk berdasarkan karakteristiknya.”"
@@ -1536,7 +1576,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "効",
-                "arti": "efek, manfaat 能：kemampuan, daya kerja"
+                "arti": "efek, manfaat"
+              },
+              {
+                "jokugo": "能",
+                "arti": "kemampuan, daya kerja"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 効 dan 能 menjadi 効能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “manfaat atau khasiat yang dapat dihasilkan oleh sesuatu, misalnya obat.”"
@@ -1548,7 +1592,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "能",
-                "arti": "kemampuan, daya kerja 率：tingkat, perbandingan"
+                "arti": "kemampuan, daya kerja"
+              },
+              {
+                "jokugo": "率",
+                "arti": "tingkat, perbandingan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 能 dan 率 menjadi 能率, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “tingkat efisiensi kerja, yaitu hubungan antara hasil yang diperoleh dan waktu atau tenaga yang digunakan.”"
@@ -1565,7 +1613,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "可",
-                "arti": "dapat, memungkinkan 能：mampu, sanggup"
+                "arti": "dapat, memungkinkan"
+              },
+              {
+                "jokugo": "能",
+                "arti": "mampu, sanggup"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 可 dan 能 menjadi 可能, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “keadaan yang memungkinkan suatu tindakan dilakukan atau suatu tujuan diwujudkan.”"
@@ -1789,7 +1841,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "愛",
-                "arti": "cinta, kasih sayang 情：perasaan"
+                "arti": "cinta, kasih sayang"
+              },
+              {
+                "jokugo": "情",
+                "arti": "perasaan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 愛 dan 情 menjadi 愛情, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “perasaan cinta atau kasih sayang terhadap seseorang maupun sesuatu.”"
@@ -1801,7 +1857,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "恋",
-                "arti": "cinta romantis, kerinduan kepada seseorang 愛：cinta, kasih sayang"
+                "arti": "cinta romantis, kerinduan kepada seseorang"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "cinta, kasih sayang"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 恋 dan 愛 menjadi 恋愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “perasaan cinta romantis atau hubungan asmara.”"
@@ -1813,7 +1873,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "親",
-                "arti": "dekat, akrab 愛：cinta, kasih sayang"
+                "arti": "dekat, akrab"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "cinta, kasih sayang"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 親 dan 愛 menjadi 親愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kasih sayang dan keakraban terhadap seseorang.”"
@@ -1825,7 +1889,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "敬",
-                "arti": "menghormati 愛：mencintai, menyayangi"
+                "arti": "menghormati"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "mencintai, menyayangi"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 敬 dan 愛 menjadi 敬愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “perasaan menghormati sekaligus menyayangi seseorang, misalnya guru atau orang yang dikagumi.”"
@@ -1837,7 +1905,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "友",
-                "arti": "teman, sahabat 愛：cinta, kasih sayang"
+                "arti": "teman, sahabat"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "cinta, kasih sayang"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 友 dan 愛 menjadi 友愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kasih sayang dan kepedulian dalam persahabatan atau hubungan persaudaraan antarmanusia.”"
@@ -1849,7 +1921,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "熱",
-                "arti": "panas, kuat, bersemangat 愛：cinta"
+                "arti": "panas, kuat, bersemangat"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "cinta"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 熱 dan 愛 menjadi 熱愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “perasaan cinta yang sangat kuat dan penuh gairah.”"
@@ -1861,7 +1937,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "愛",
-                "arti": "cinta, kasih sayang 着：melekat"
+                "arti": "cinta, kasih sayang"
+              },
+              {
+                "jokugo": "着",
+                "arti": "melekat"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 愛 dan 着 menjadi 愛着, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “keterikatan perasaan terhadap seseorang, benda, atau tempat.”"
@@ -1878,7 +1958,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "愛",
-                "arti": "mencintai, menyukai 好：menyukai, menggemari"
+                "arti": "mencintai, menyukai"
+              },
+              {
+                "jokugo": "好",
+                "arti": "menyukai, menggemari"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 愛 dan 好 menjadi 愛好, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kegemaran atau kesukaan terhadap sesuatu, misalnya musik, olahraga, atau kesenian.”"
@@ -1890,7 +1974,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "愛",
-                "arti": "menyukai, menyayangi 用：menggunakan"
+                "arti": "menyukai, menyayangi"
+              },
+              {
+                "jokugo": "用",
+                "arti": "menggunakan"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 愛 dan 用 menjadi 愛用, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kebiasaan menggunakan sesuatu karena menyukai atau merasa cocok dengannya.”"
@@ -1902,7 +1990,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "愛",
-                "arti": "menyukai, menggemari 読：membaca"
+                "arti": "menyukai, menggemari"
+              },
+              {
+                "jokugo": "読",
+                "arti": "membaca"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 愛 dan 読 menjadi 愛読, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kegiatan membaca sesuatu dengan senang atau secara berulang karena menyukainya.”"
@@ -1919,7 +2011,11 @@ const MODUL_9_DATA: KanjiData[] = [
             "unsur": [
               {
                 "jokugo": "自",
-                "arti": "diri sendiri 愛：mencintai, menyayangi"
+                "arti": "diri sendiri"
+              },
+              {
+                "jokugo": "愛",
+                "arti": "mencintai, menyayangi"
               }
             ],
             "penjelasan": "Hubungan makna antar kanji 自 dan 愛 menjadi 自愛, menunjukkan bahwa gabungan kedua kanji tersebut membentuk makna “kasih sayang dan perhatian terhadap diri sendiri.”"
