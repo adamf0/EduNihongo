@@ -115,6 +115,24 @@ export const sortModuleKanjis = (kanjis: any[], moduleId?: number | string) => {
     });
   }
 
+  const isModul10 =
+    moduleId === 564 ||
+    moduleId === "564" ||
+    (typeof moduleId === "string" && /modul\s*10|masyarakat|organisasi/i.test(moduleId)) ||
+    kanjis.some((k: any) => k.character === "係" || k.character === "制" || k.character === "団" || k.character === "組" || k.character === "協");
+
+  if (isModul10) {
+    const order = ["係", "制", "団", "組", "協"];
+    return [...kanjis].sort((a: any, b: any) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
   return kanjis;
 };
 
