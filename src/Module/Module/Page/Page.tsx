@@ -133,6 +133,24 @@ export const sortModuleKanjis = (kanjis: any[], moduleId?: number | string) => {
     });
   }
 
+  const isModul11 =
+    moduleId === 565 ||
+    moduleId === "565" ||
+    (typeof moduleId === "string" && /modul\s*11|logika|argumentasi/i.test(moduleId)) ||
+    kanjis.some((k: any) => k.character === "理" || k.character === "解" || k.character === "証" || k.character === "説" || k.character === "拠");
+
+  if (isModul11) {
+    const order = ["理", "解", "証", "説", "拠"];
+    return [...kanjis].sort((a: any, b: any) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
   return kanjis;
 };
 
