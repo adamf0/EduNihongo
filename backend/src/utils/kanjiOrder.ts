@@ -24,6 +24,8 @@ export const MODULE_KANJI_CANONICAL_ORDER: Record<string, string[]> = {
   "564": ["係", "制", "団", "組", "協"],
   // Modul 11 (id 565): LOGIKA DAN ARGUMENTASI
   "565": ["理", "解", "証", "説", "拠"],
+  // Modul 12 (id 566): EKONOMI DAN KONSUMSI
+  "566": ["財", "済", "費", "供", "給"],
 };
 
 export function sortModuleKanjis<T extends { character?: string; id?: number }>(
@@ -166,6 +168,24 @@ export function sortModuleKanjis<T extends { character?: string; id?: number }>(
 
   if (isModul11) {
     const order = MODULE_KANJI_CANONICAL_ORDER["565"];
+    return [...kanjis].sort((a, b) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
+  const isModul12 =
+    moduleIdentifier === 566 ||
+    moduleIdentifier === "566" ||
+    (typeof moduleIdentifier === "string" && /modul\s*12|ekonomi|konsumsi/i.test(moduleIdentifier)) ||
+    kanjis.some((k) => k.character === "財" || k.character === "済" || k.character === "費" || k.character === "供" || k.character === "給");
+
+  if (isModul12) {
+    const order = MODULE_KANJI_CANONICAL_ORDER["566"];
     return [...kanjis].sort((a, b) => {
       const idxA = a.character ? order.indexOf(a.character) : -1;
       const idxB = b.character ? order.indexOf(b.character) : -1;

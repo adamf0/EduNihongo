@@ -151,6 +151,24 @@ export const sortModuleKanjis = (kanjis: any[], moduleId?: number | string) => {
     });
   }
 
+  const isModul12 =
+    moduleId === 566 ||
+    moduleId === "566" ||
+    (typeof moduleId === "string" && /modul\s*12|ekonomi|konsumsi/i.test(moduleId)) ||
+    kanjis.some((k: any) => k.character === "財" || k.character === "済" || k.character === "費" || k.character === "供" || k.character === "給");
+
+  if (isModul12) {
+    const order = ["財", "済", "費", "供", "給"];
+    return [...kanjis].sort((a: any, b: any) => {
+      const idxA = a.character ? order.indexOf(a.character) : -1;
+      const idxB = b.character ? order.indexOf(b.character) : -1;
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
   return kanjis;
 };
 
