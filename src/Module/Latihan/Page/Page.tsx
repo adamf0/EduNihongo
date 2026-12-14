@@ -5077,7 +5077,7 @@ export const LatihanPage: React.FC = () => {
                                     {/* 4-Model Rubric Breakdown Cards */}
                                     <div className="border border-slate-100 bg-slate-50/40 p-4 rounded-3xl text-left">
                                         <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                                            <span>📊</span> Penilaian Capaian Berdasarkan Model Kuis (Rubrik A - D)
+                                            Penilaian Capaian Berdasarkan Model Kuis (Rubrik A - D)
                                         </h4>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                             {/* Model A */}

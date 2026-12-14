@@ -13,6 +13,7 @@ try {
 
 const prisma = new PrismaClient();
 const BASE_DOWNLOAD_DIR = path.resolve(__dirname, '../semantic_download');
+const BASE_URL = (process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
 
 async function main() {
   console.log('=== Memulai Unduh Seluruh Semantic Graph per Modul ===');
@@ -102,7 +103,7 @@ async function main() {
       let downloaded = false;
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          const url = `http://localhost:5173/#/admin/kanji-form?moduleId=${mod.id}&kanjiId=${kanji.id}`;
+          const url = `${BASE_URL}/#/admin/kanji-form?moduleId=${mod.id}&kanjiId=${kanji.id}`;
           await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
           await page.waitForTimeout(1500);
 

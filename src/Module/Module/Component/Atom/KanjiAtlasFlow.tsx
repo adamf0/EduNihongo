@@ -179,7 +179,7 @@ const CustomCrossLinkEdge = ({
           ...style,
           fill: "none",
           stroke: isSelected ? "#f59e0b" : (style.stroke || "#3b82f6"),
-          strokeWidth: isSelected ? 4.5 : (style.strokeWidth || 2.2),
+          strokeWidth: isSelected ? 4.5 : (isExporting ? 3.5 : (style.strokeWidth || 2.2)),
           opacity: isVisible ? 1 : 0,
           transition: isExporting ? "none" : "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
         }}
@@ -204,10 +204,10 @@ const CustomCrossLinkEdge = ({
               (data as any)?.onSelectRelation?.(id);
             }}
           >
-            <div className={`rounded-full font-black shadow-lg border-2 cursor-pointer transition-all duration-300 whitespace-nowrap select-none inline-flex items-center justify-center leading-normal ${
+            <div className={`font-black shadow-lg cursor-pointer transition-all duration-300 select-none inline-flex items-center justify-center ${
               isExporting
-                ? "px-6 py-2.5 text-xl font-black tracking-wide border-slate-900 shadow-xl"
-                : "px-3.5 py-1.5 text-xs sm:text-sm border-slate-700"
+                ? "rounded-2xl px-5 py-2.5 text-[30px] font-black leading-[1.15] tracking-normal border-[3px] border-slate-900 shadow-xl max-w-[310px] whitespace-normal text-center"
+                : "rounded-full px-3.5 py-1.5 text-xs sm:text-sm border-2 border-slate-700 whitespace-nowrap leading-normal"
             } ${
               isSelected
                 ? "bg-amber-400 text-slate-950 border-amber-300 ring-4 ring-amber-400/50 scale-115 z-50 text-sm font-black"
@@ -311,7 +311,7 @@ const CustomHierarchyEdge = ({
           ...style,
           fill: "none",
           stroke: isSelected ? "#f59e0b" : (style.stroke || "#64748b"),
-          strokeWidth: isSelected ? 4 : (style.strokeWidth || 2),
+          strokeWidth: isSelected ? 4 : (isExporting ? Math.max(3.5, Number(style.strokeWidth) || 3) : (style.strokeWidth || 2)),
           opacity: isVisible ? 1 : 0,
           transition: isExporting ? "none" : "opacity 0.5s ease-out, stroke 0.5s ease-out, stroke-width 0.3s ease",
         }}
@@ -336,10 +336,10 @@ const CustomHierarchyEdge = ({
               (data as any)?.onSelectRelation?.(id);
             }}
           >
-            <div className={`rounded-full font-black shadow-xs whitespace-nowrap backdrop-blur-xs cursor-pointer transition-all duration-300 inline-flex items-center justify-center leading-normal select-none ${
+            <div className={`font-black shadow-xs backdrop-blur-xs cursor-pointer transition-all duration-300 inline-flex items-center justify-center select-none ${
               isExporting
-                ? "px-5 py-2 text-base font-black border-2 border-slate-400 shadow-md"
-                : "px-3 py-1 text-xs sm:text-sm border border-slate-300"
+                ? "rounded-2xl px-4 py-2 text-[26px] font-black leading-[1.15] border-[3px] border-slate-600 shadow-md max-w-[270px] whitespace-normal text-center"
+                : "rounded-full px-3 py-1 text-xs sm:text-sm border border-slate-300 whitespace-nowrap leading-normal"
             } ${
               isSelected
                 ? "bg-amber-400 text-slate-950 border-2 border-amber-300 ring-4 ring-amber-400/50 scale-110 z-50 text-sm font-black"
@@ -552,31 +552,40 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
         const midY = (sPos.y + tPos.y) / 2;
 
         const labelText = typeof edge.label === "string" ? edge.label.replace(/_/g, " ") : "";
-        const charW = isExport ? 13 : 8.5;
-        const padW = isExport ? 60 : 32;
-        const labelW = Math.max(120, labelText.length * charW + padW);
-        const labelH = isExport ? 46 : 34;
+        let labelW: number;
+        let labelH: number;
+        if (isExport) {
+          // Export cross-link badge: text-[30px] font-black, max-w-[310px], wraps cleanly up to 3 lines
+          const charsPerLine = 14;
+          const estLines = Math.max(1, Math.min(3, Math.ceil(labelText.length / charsPerLine)));
+          const lineChars = estLines > 1 ? Math.min(charsPerLine, Math.ceil(labelText.length / estLines) + 1) : labelText.length;
+          labelW = Math.max(170, Math.min(315, Math.round(lineChars * 17.5 + 48)));
+          labelH = estLines * 36 + 26;
+        } else {
+          labelW = Math.max(120, labelText.length * 8.5 + 32);
+          labelH = 34;
+        }
         const halfW = labelW / 2;
 
         // Base offset guaranteed to clear card horizontally:
         // At apex (t = 0.5), distance from handle is 0.75 * baseOffset.
-        // We require: 0.75 * baseOffset >= halfW + minCardMargin (60px in export, 40px in normal)
-        const minCardMargin = isExport ? 60 : 40;
+        const minCardMargin = isExport ? 42 : 40;
         const minClearanceOffset = Math.ceil((halfW + minCardMargin) / 0.75);
-        let baseOffset = Math.max(minClearanceOffset, 240) + (jump - 1) * 75;
+        const jumpStep = isExport ? 55 : 75;
+        let baseOffset = Math.max(minClearanceOffset, isExport ? 250 : 240) + (jump - 1) * jumpStep;
 
         // Step A: Concentric line clearance so curve lines don't collide
+        const laneStep = isExport ? 75 : 85;
         while (placedArcs.some((arc) => {
           const yOverlap = Math.max(0, Math.min(yMax, arc.yMax) - Math.max(yMin, arc.yMin));
-          return yOverlap > 20 && Math.abs(baseOffset - arc.offset) < 85;
+          return yOverlap > 20 && Math.abs(baseOffset - arc.offset) < laneStep;
         })) {
-          baseOffset += 85;
+          baseOffset += laneStep;
         }
 
         // Step B: Guaranteed 2D Badge Clearance (at apex t = 0.5)
-        // If another placed arc has overlapping Y, we must ensure horizontal separation in X
-        const minGapY = isExport ? 30 : 20;
-        const minGapX = isExport ? 45 : 25;
+        const minGapY = isExport ? 28 : 20;
+        const minGapX = isExport ? 46 : 25;
         let hasCollision = true;
         let guard = 0;
         while (hasCollision && guard < 25) {
@@ -618,7 +627,8 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       });
     });
 
-    // Other Cross-Links (e.g. passing close to root node)
+    // Other Cross-Links (e.g. horizontal links across center passing near root node)
+    const placedOtherLabels: Array<{ x: number; y: number; w: number; h: number }> = [];
     otherCrossLinks.forEach((edge) => {
       const sPos = nodePosMap.get(edge.source)!;
       const tPos = nodePosMap.get(edge.target)!;
@@ -626,14 +636,54 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       const midY = (sPos.y + tPos.y) / 2;
       const distFromCenter = Math.sqrt(midX * midX + midY * midY);
 
+      const labelText = typeof edge.label === "string" ? edge.label.replace(/_/g, " ") : "";
+      const estLines = isExport ? Math.max(1, Math.min(3, Math.ceil(labelText.length / 14))) : 1;
+      const labelW = isExport
+        ? Math.max(170, Math.min(315, Math.round((estLines > 1 ? Math.ceil(labelText.length / estLines) + 1 : labelText.length) * 17.5 + 48)))
+        : Math.max(120, labelText.length * 8.5 + 32);
+      const labelH = isExport ? estLines * 36 + 26 : 34;
+
+      let lx = midX;
+      let ly = midY;
+
       if (distFromCenter < 380) {
         const dirX = distFromCenter > 1 ? midX / distFromCenter : 0;
         const dirY = distFromCenter > 1 ? midY / distFromCenter : -1;
         const ctrlX = midX + dirX * 320;
         const ctrlY = midY + dirY * 320;
-        const lx = (sPos.x + 2 * ctrlX + tPos.x) / 4;
-        const ly = (sPos.y + 2 * ctrlY + tPos.y) / 4;
+        lx = (sPos.x + 2 * ctrlX + tPos.x) / 4;
+        ly = (sPos.y + 2 * ctrlY + tPos.y) / 4;
+      }
 
+      if (isExport) {
+        // Ensure horizontal cross-link labels never collide with each other or the central Root card
+        let guard = 0;
+        while (guard < 20) {
+          guard++;
+          let bumped = false;
+          // Clear central Root card (w=360, tall meanings like 調 can reach h~520 -> halfW=205, halfH=300)
+          if (Math.abs(lx) < 205 + labelW / 2 && Math.abs(ly) < 300 + labelH / 2) {
+            ly = ly <= 0 ? -(300 + labelH / 2 + 28) : (300 + labelH / 2 + 28);
+            bumped = true;
+          }
+          for (const prev of placedOtherLabels) {
+            const overlapX = (labelW + prev.w) / 2 + 24 - Math.abs(lx - prev.x);
+            const overlapY = (labelH + prev.h) / 2 + 24 - Math.abs(ly - prev.y);
+            if (overlapX > 0 && overlapY > 0) {
+              ly += ly <= prev.y ? -(overlapY + 12) : (overlapY + 12);
+              bumped = true;
+              break;
+            }
+          }
+          if (!bumped) break;
+        }
+        placedOtherLabels.push({ x: lx, y: ly, w: labelW, h: labelH });
+        edgeLayoutMap.set(edge.id, {
+          customLabelPos: { x: lx, y: ly },
+          labelW,
+          labelH,
+        });
+      } else if (distFromCenter < 380) {
         edgeLayoutMap.set(edge.id, {
           customLabelPos: { x: lx, y: ly },
         });
@@ -692,16 +742,20 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
     // 2. Dynamic 2-Column Grid Layout for Category Clusters
     const rootChar = (rootNode?.kanji || rootNode?.character || rootNode?.word || rootNode?.label || "").trim();
 
-    // Mode-specific adjustments (Pangkas jarak garis 2 & 3 sebesar 50%, dan garis 1 & 4 sebesar 30% HANYA saat export)
-    const catXBase = _isExport ? Math.round(1600 * 0.50) : 1600; // Garis 2 & 3 pangkas 50% di mode download
-    const leafDistance = _isExport ? Math.round(1560 * 0.70) : 1560; // Garis 1 & 4 pangkas 30% di mode download
+    // Mode-specific adjustments: compact print-A4 layout ONLY saat export agar font jauh lebih besar di kertas A4
+    const catXBase = _isExport ? 440 : 1600;
+    const leafDistanceBase = _isExport ? 800 : 1560;
+    const rowSpacingY = _isExport ? 320 : 160;
+    const catClusterGapY = _isExport ? 210 : 350;
 
     const catHeights = categoryNodes.map((cat) => {
       const jks = initialRawNodes.filter(
         (n: any) => (n.type === "sub-bottom" || n.type === "sub") && (n.parentPill === cat.id || n.categoryId === cat.id)
       );
       const numJk = jks.length || 1;
-      return Math.max(numJk * 150 + 100, 380);
+      return _isExport
+        ? Math.max(numJk * rowSpacingY + 50, 360)
+        : Math.max(numJk * 150 + 100, 380);
     });
 
     const leftCatIndices: number[] = [];
@@ -711,8 +765,8 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       else rightCatIndices.push(idx);
     });
 
-    const totalLeftHeight = leftCatIndices.reduce((sum, idx) => sum + catHeights[idx] + 350, -350);
-    const totalRightHeight = rightCatIndices.reduce((sum, idx) => sum + catHeights[idx] + 350, -350);
+    const totalLeftHeight = leftCatIndices.reduce((sum, idx) => sum + catHeights[idx] + catClusterGapY, -catClusterGapY);
+    const totalRightHeight = rightCatIndices.reduce((sum, idx) => sum + catHeights[idx] + catClusterGapY, -catClusterGapY);
 
     let currentLeftY = -totalLeftHeight / 2;
     let currentRightY = -totalRightHeight / 2;
@@ -723,14 +777,14 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       const h = catHeights[catIdx];
       const centerY = currentLeftY + h / 2;
       categoryComputedPositions[catIdx] = { x: -catXBase, y: centerY, dir: -1 };
-      currentLeftY += h + 350;
+      currentLeftY += h + catClusterGapY;
     });
 
     rightCatIndices.forEach((catIdx) => {
       const h = catHeights[catIdx];
       const centerY = currentRightY + h / 2;
       categoryComputedPositions[catIdx] = { x: catXBase, y: centerY, dir: 1 };
-      currentRightY += h + 350;
+      currentRightY += h + catClusterGapY;
     });
 
     categoryNodes.forEach((cat, catIdx) => {
@@ -778,23 +832,39 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       if (mainJukugos.length === 0) return;
 
       // Prevent category cards from colliding with jukugo cards even when category labels are very long
-      const catLabel = String(cat.kanji || cat.name || cat.label || "");
-      const maxLineChars = catLabel.length > 22 && catLabel.includes(" / ")
-        ? Math.max(...catLabel.split(" / ").map((s) => s.length))
-        : (catLabel.length > 22 ? Math.ceil(catLabel.length / 2) : catLabel.length);
-      const estCatHalfW = Math.max(90, Math.min(200, maxLineChars * 8.5 + 35));
-      const col1Offset = Math.max(540, estCatHalfW + 360);
+      let col1Offset: number;
+      if (_isExport) {
+        // Export Category w=320 (halfW=160) + gap 95 + Jukugo w=350 (halfW=175) = 430
+        col1Offset = 430;
+      } else {
+        const catLabel = String(cat.kanji || cat.name || cat.label || "");
+        const maxLineChars = catLabel.length > 22 && catLabel.includes(" / ")
+          ? Math.max(...catLabel.split(" / ").map((s) => s.length))
+          : (catLabel.length > 22 ? Math.ceil(catLabel.length / 2) : catLabel.length);
+        const estCatHalfW = Math.max(90, Math.min(200, maxLineChars * 8.5 + 35));
+        col1Offset = Math.max(540, estCatHalfW + 360);
+      }
+
+      // Check if any jukugo in this category has intermediate sub-compounds (>= 2 char semantic node or >= 3 char word)
+      const catHasSubCompounds = mainJukugos.some((jk: any) => {
+        const w = (jk.kanji || jk.character || jk.word || "").trim();
+        if (Array.isArray(jk.semanticNodes) && jk.semanticNodes.some((sn: any) => ((sn.jokugo || sn.kanji || "").trim()).length >= 2)) {
+          return true;
+        }
+        return w.length >= 3;
+      });
+      const leafDistance = _isExport ? (catHasSubCompounds ? 1140 : leafDistanceBase) : leafDistanceBase;
 
       const col1X = catX + dir * col1Offset;
       const col3X = col1X + dir * leafDistance;
-      const col2X = col1X + dir * Math.round(leafDistance * 0.52);
+      const col2X = col1X + dir * Math.round(leafDistance * 0.50);
 
       const subCompoundRequests: Map<string, { subWord: string; meaning: string; parentJkIds: string[]; preferredY: number }> = new Map();
       const leafKanjiRequests: Map<string, { char: string; parentIds: string[]; preferredY: number; animIndex?: number }> = new Map();
 
-      const jukugoSpacingY = 160;
-      const subSpacingY = 160;
-      const leafSpacingY = 160; // Perfectly aligns 1:1 with jukugoSpacingY (160px) for straight horizontal parallel lines
+      const jukugoSpacingY = rowSpacingY;
+      const subSpacingY = rowSpacingY;
+      const leafSpacingY = rowSpacingY;
 
       const numJk = mainJukugos.length;
       const startJukugoY = catY - ((numJk - 1) * jukugoSpacingY) / 2;
@@ -1109,6 +1179,45 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
         edge.data = { ...(edge.data || {}), ...info };
       }
     });
+
+    // In export mode, ensure leafKanji columns clear the widest vertical cross-link badge on each side
+    if (_isExport) {
+      let maxLeftReach = 0;
+      let maxRightReach = 0;
+      const cardHalfW = 175;
+      const badgeToLeafGap = 48;
+
+      deduplicatedEdges.forEach((edge: any) => {
+        if (!edge.isCrossLink) return;
+        const sPos = nodePosMap.get(edge.source);
+        const tPos = nodePosMap.get(edge.target);
+        const info = edgeLayoutMap.get(edge.id);
+        if (!sPos || !tPos || !info || typeof info.curveOffset !== "number") return;
+        if (Math.abs(tPos.x - sPos.x) >= 160 || Math.abs(tPos.y - sPos.y) <= 100) return;
+
+        const handleDist = Math.abs(sPos.x) + cardHalfW;
+        const apexReach = handleDist + 0.75 * Math.abs(info.curveOffset) + (info.labelW || 260) / 2;
+        if (sPos.x < 0) {
+          if (apexReach > maxLeftReach) maxLeftReach = apexReach;
+        } else {
+          if (apexReach > maxRightReach) maxRightReach = apexReach;
+        }
+      });
+
+      const minLeftLeafAbsX = maxLeftReach > 0 ? Math.ceil(maxLeftReach + badgeToLeafGap + cardHalfW) : 0;
+      const minRightLeafAbsX = maxRightReach > 0 ? Math.ceil(maxRightReach + badgeToLeafGap + cardHalfW) : 0;
+
+      positionedNodes.forEach((node: any) => {
+        if (node.type !== "leafKanji") return;
+        if (node.x < 0 && minLeftLeafAbsX > Math.abs(node.x)) {
+          node.x = -minLeftLeafAbsX;
+          nodePosMap.set(node.id, { x: node.x, y: node.y });
+        } else if (node.x > 0 && minRightLeafAbsX > node.x) {
+          node.x = minRightLeafAbsX;
+          nodePosMap.set(node.id, { x: node.x, y: node.y });
+        }
+      });
+    }
 
     return {
       positionedNodes,
@@ -1771,31 +1880,40 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
         htmlEl.style.opacity = "1";
       });
 
-      // 4. Calculate true bounding box from exportLayout.positionedNodes
+      // 4. Calculate true bounding box using actual mounted DOM sizes of nodes & edges
       let minX = Infinity;
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
 
+      const domSizeById = new Map<string, { w: number; h: number }>();
+      nodeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        const id = htmlEl.getAttribute("data-id");
+        if (id && htmlEl.offsetWidth > 0 && htmlEl.offsetHeight > 0) {
+          domSizeById.set(id, { w: htmlEl.offsetWidth, h: htmlEl.offsetHeight });
+        }
+      });
+
       exportLayout.positionedNodes.forEach((node: any) => {
         const x = typeof node.x === "number" ? node.x : 0;
         const y = typeof node.y === "number" ? node.y : 0;
+        const domSize = domSizeById.get(node.id);
 
-        let halfW = 220;
-        let halfH = 85;
+        let halfW = domSize ? domSize.w / 2 : 175;
+        let halfH = domSize ? domSize.h / 2 : 120;
 
-        if (node.isRoot || node.type === "root") {
-          halfW = 260;
-          halfH = 110;
-        } else if (node.type === "bottom" || node.type === "category") {
-          halfW = 160;
-          halfH = 65;
-        } else if (node.type === "leafKanji") {
-          halfW = 210;
-          halfH = 85;
-        } else {
-          halfW = 220;
-          halfH = 85;
+        if (!domSize) {
+          if (node.isRoot || node.type === "root") {
+            halfW = 185;
+            halfH = 180;
+          } else if (node.type === "bottom" || node.type === "category") {
+            halfW = 165;
+            halfH = 85;
+          } else {
+            halfW = 180;
+            halfH = 125;
+          }
         }
 
         if (x - halfW < minX) minX = x - halfW;
@@ -1804,26 +1922,33 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
         if (y + halfH > maxY) maxY = y + halfH;
       });
 
-      // Account for cross-link curves and badges that bow outward
+      // Account for cross-link curves and badges (vertical & horizontal)
       exportLayout.deduplicatedEdges.forEach((edge: any) => {
-        if (edge.isCrossLink) {
-          const sPos = exportLayout.nodePosMap.get(edge.source);
-          const tPos = exportLayout.nodePosMap.get(edge.target);
-          if (sPos && tPos) {
-            const midX = (sPos.x + tPos.x) / 2;
-            const curveOffset = Math.abs((edge.data as any)?.curveOffset || 240);
-            const labelW = (edge.data as any)?.labelW || 300;
-            const halfW = labelW / 2;
-            if (midX < 0) {
-              if (midX - curveOffset - halfW - 80 < minX) minX = midX - curveOffset - halfW - 80;
-            } else {
-              if (midX + curveOffset + halfW + 80 > maxX) maxX = midX + curveOffset + halfW + 80;
-            }
-          }
+        if (!edge.isCrossLink) return;
+        const sPos = exportLayout.nodePosMap.get(edge.source);
+        const tPos = exportLayout.nodePosMap.get(edge.target);
+        if (!sPos || !tPos) return;
+        const labelW = (edge.data as any)?.labelW || 260;
+        const labelH = (edge.data as any)?.labelH || 90;
+        const customPos = (edge.data as any)?.customLabelPos;
+        if (customPos) {
+          if (customPos.x - labelW / 2 < minX) minX = customPos.x - labelW / 2;
+          if (customPos.x + labelW / 2 > maxX) maxX = customPos.x + labelW / 2;
+          if (customPos.y - labelH / 2 < minY) minY = customPos.y - labelH / 2;
+          if (customPos.y + labelH / 2 > maxY) maxY = customPos.y + labelH / 2;
+        } else if (typeof (edge.data as any)?.curveOffset === "number") {
+          const curveOffset = Math.abs((edge.data as any).curveOffset);
+          const handleX = sPos.x < 0 ? sPos.x - 175 : sPos.x + 175;
+          const apexX = sPos.x < 0 ? handleX - 0.75 * curveOffset : handleX + 0.75 * curveOffset;
+          const midY = (sPos.y + tPos.y) / 2;
+          if (apexX - labelW / 2 < minX) minX = apexX - labelW / 2;
+          if (apexX + labelW / 2 > maxX) maxX = apexX + labelW / 2;
+          if (midY - labelH / 2 < minY) minY = midY - labelH / 2;
+          if (midY + labelH / 2 > maxY) maxY = midY + labelH / 2;
         }
       });
 
-      const padding = 180;
+      const padding = 55;
       const naturalWidth = Math.round(maxX - minX + padding * 2);
       const naturalHeight = Math.round(maxY - minY + padding * 2);
       const translateX = -minX + padding;
@@ -1941,25 +2066,31 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       let minY = Infinity;
       let maxY = -Infinity;
 
+      const domSizeByIdSvg = new Map<string, { w: number; h: number }>();
+      nodeEls.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        const id = htmlEl.getAttribute("data-id");
+        if (id && htmlEl.offsetWidth > 0 && htmlEl.offsetHeight > 0) {
+          domSizeByIdSvg.set(id, { w: htmlEl.offsetWidth, h: htmlEl.offsetHeight });
+        }
+      });
+
       exportLayout.positionedNodes.forEach((node: any) => {
         const x = typeof node.x === "number" ? node.x : 0;
         const y = typeof node.y === "number" ? node.y : 0;
+        const domSize = domSizeByIdSvg.get(node.id);
 
-        let halfW = 220;
-        let halfH = 85;
+        let halfW = domSize ? domSize.w / 2 : 180;
+        let halfH = domSize ? domSize.h / 2 : 125;
 
-        if (node.isRoot || node.type === "root") {
-          halfW = 260;
-          halfH = 110;
-        } else if (node.type === "bottom" || node.type === "category") {
-          halfW = 160;
-          halfH = 65;
-        } else if (node.type === "leafKanji") {
-          halfW = 210;
-          halfH = 85;
-        } else {
-          halfW = 220;
-          halfH = 85;
+        if (!domSize) {
+          if (node.isRoot || node.type === "root") {
+            halfW = 185;
+            halfH = 180;
+          } else if (node.type === "bottom" || node.type === "category") {
+            halfW = 165;
+            halfH = 85;
+          }
         }
 
         if (x - halfW < minX) minX = x - halfW;
@@ -1969,24 +2100,31 @@ const KanjiAtlasFlowInner = forwardRef<KanjiAtlasFlowHandle, KanjiAtlasFlowProps
       });
 
       exportLayout.deduplicatedEdges.forEach((edge: any) => {
-        if (edge.isCrossLink) {
-          const sPos = exportLayout.nodePosMap.get(edge.source);
-          const tPos = exportLayout.nodePosMap.get(edge.target);
-          if (sPos && tPos) {
-            const midX = (sPos.x + tPos.x) / 2;
-            const curveOffset = Math.abs((edge.data as any)?.curveOffset || 240);
-            const labelW = (edge.data as any)?.labelW || 300;
-            const halfW = labelW / 2;
-            if (midX < 0) {
-              if (midX - curveOffset - halfW - 80 < minX) minX = midX - curveOffset - halfW - 80;
-            } else {
-              if (midX + curveOffset + halfW + 80 > maxX) maxX = midX + curveOffset + halfW + 80;
-            }
-          }
+        if (!edge.isCrossLink) return;
+        const sPos = exportLayout.nodePosMap.get(edge.source);
+        const tPos = exportLayout.nodePosMap.get(edge.target);
+        if (!sPos || !tPos) return;
+        const labelW = (edge.data as any)?.labelW || 260;
+        const labelH = (edge.data as any)?.labelH || 90;
+        const customPos = (edge.data as any)?.customLabelPos;
+        if (customPos) {
+          if (customPos.x - labelW / 2 < minX) minX = customPos.x - labelW / 2;
+          if (customPos.x + labelW / 2 > maxX) maxX = customPos.x + labelW / 2;
+          if (customPos.y - labelH / 2 < minY) minY = customPos.y - labelH / 2;
+          if (customPos.y + labelH / 2 > maxY) maxY = customPos.y + labelH / 2;
+        } else if (typeof (edge.data as any)?.curveOffset === "number") {
+          const curveOffset = Math.abs((edge.data as any).curveOffset);
+          const handleX = sPos.x < 0 ? sPos.x - 175 : sPos.x + 175;
+          const apexX = sPos.x < 0 ? handleX - 0.75 * curveOffset : handleX + 0.75 * curveOffset;
+          const midY = (sPos.y + tPos.y) / 2;
+          if (apexX - labelW / 2 < minX) minX = apexX - labelW / 2;
+          if (apexX + labelW / 2 > maxX) maxX = apexX + labelW / 2;
+          if (midY - labelH / 2 < minY) minY = midY - labelH / 2;
+          if (midY + labelH / 2 > maxY) maxY = midY + labelH / 2;
         }
       });
 
-      const padding = 180;
+      const padding = 55;
       const naturalWidth = Math.round(maxX - minX + padding * 2);
       const naturalHeight = Math.round(maxY - minY + padding * 2);
       const translateX = -minX + padding;
